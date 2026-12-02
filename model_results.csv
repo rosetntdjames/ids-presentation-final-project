@@ -1,0 +1,5 @@
+model,MAE,RMSE
+A. Calendar average,8.2,15.19
+B. Linear regression,7.13,12.97
+C. LightGBM (calendar+weather),8.17,14.69
+D. LightGBM (+ lagged congestion),6.67,12.69

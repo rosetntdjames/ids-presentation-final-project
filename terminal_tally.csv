@@ -1,0 +1,337 @@
+period,interval_no,passengers_per_15min
+Weekday AM Peak,1,28
+Weekday AM Peak,2,10
+Weekday AM Peak,3,17
+Weekday AM Peak,4,7
+Weekday AM Peak,5,10
+Weekday AM Peak,6,11
+Weekday AM Peak,7,16
+Weekday AM Peak,8,18
+Weekday AM Peak,9,15
+Weekday AM Peak,10,12
+Weekday AM Peak,11,16
+Weekday AM Peak,12,26
+Weekday AM Peak,13,7
+Weekday AM Peak,14,13
+Weekday AM Peak,15,18
+Weekday AM Peak,16,9
+Weekday AM Peak,17,20
+Weekday AM Peak,18,4
+Weekday AM Peak,19,9
+Weekday AM Peak,20,9
+Weekday AM Peak,21,12
+Weekday AM Peak,22,6
+Weekday AM Peak,23,19
+Weekday AM Peak,24,13
+Weekday AM Peak,25,12
+Weekday AM Peak,26,22
+Weekday AM Peak,27,10
+Weekday AM Peak,28,6
+Weekday AM Peak,29,1
+Weekday AM Peak,30,8
+Weekday AM Peak,31,10
+Weekday AM Peak,32,4
+Weekday AM Peak,33,8
+Weekday AM Peak,34,14
+Weekday AM Peak,35,13
+Weekday AM Peak,36,1
+Weekday AM Peak,37,5
+Weekday AM Peak,38,5
+Weekday AM Peak,39,10
+Weekday AM Peak,40,18
+Weekday AM Peak,41,22
+Weekday AM Peak,42,24
+Weekday AM Peak,43,10
+Weekday AM Peak,44,18
+Weekday AM Peak,45,6
+Weekday AM Peak,46,4
+Weekday AM Peak,47,9
+Weekday AM Peak,48,22
+Weekday AM Peak,49,15
+Weekday AM Peak,50,21
+Weekday AM Peak,51,16
+Weekday AM Peak,52,7
+Weekday AM Peak,53,19
+Weekday AM Peak,54,20
+Weekday AM Peak,55,15
+Weekday AM Peak,56,9
+Weekday Midday,1,2
+Weekday Midday,2,11
+Weekday Midday,3,8
+Weekday Midday,4,8
+Weekday Midday,5,3
+Weekday Midday,6,8
+Weekday Midday,7,4
+Weekday Midday,8,1
+Weekday Midday,9,4
+Weekday Midday,10,15
+Weekday Midday,11,7
+Weekday Midday,12,7
+Weekday Midday,13,11
+Weekday Midday,14,5
+Weekday Midday,15,3
+Weekday Midday,16,4
+Weekday Midday,17,5
+Weekday Midday,18,3
+Weekday Midday,19,10
+Weekday Midday,20,6
+Weekday Midday,21,10
+Weekday Midday,22,8
+Weekday Midday,23,11
+Weekday Midday,24,7
+Weekday Midday,25,10
+Weekday Midday,26,4
+Weekday Midday,27,7
+Weekday Midday,28,7
+Weekday Midday,29,2
+Weekday Midday,30,8
+Weekday Midday,31,10
+Weekday Midday,32,1
+Weekday Midday,33,14
+Weekday Midday,34,3
+Weekday Midday,35,5
+Weekday Midday,36,12
+Weekday Midday,37,4
+Weekday Midday,38,2
+Weekday Midday,39,14
+Weekday Midday,40,4
+Weekday Midday,41,3
+Weekday Midday,42,4
+Weekday Midday,43,3
+Weekday Midday,44,4
+Weekday Midday,45,2
+Weekday Midday,46,3
+Weekday Midday,47,5
+Weekday Midday,48,12
+Weekday Midday,49,7
+Weekday Midday,50,1
+Weekday Midday,51,5
+Weekday Midday,52,13
+Weekday Midday,53,1
+Weekday Midday,54,8
+Weekday Midday,55,9
+Weekday Midday,56,3
+Weekday Midday,57,9
+Weekday Midday,58,7
+Weekday Midday,59,6
+Weekday Midday,60,6
+Weekday Midday,61,7
+Weekday Midday,62,2
+Weekday Midday,63,8
+Weekday Midday,64,9
+Weekday Midday,65,7
+Weekday Midday,66,1
+Weekday Midday,67,9
+Weekday Midday,68,8
+Weekday Midday,69,5
+Weekday Midday,70,7
+Weekday Midday,71,3
+Weekday Midday,72,0
+Weekday Midday,73,8
+Weekday Midday,74,4
+Weekday Midday,75,13
+Weekday Midday,76,10
+Weekday Midday,77,9
+Weekday Midday,78,17
+Weekday Midday,79,6
+Weekday Midday,80,11
+Weekday Midday,81,8
+Weekday Midday,82,5
+Weekday Midday,83,17
+Weekday Midday,84,10
+Weekday Midday,85,11
+Weekday Midday,86,4
+Weekday Midday,87,2
+Weekday Midday,88,12
+Weekday Midday,89,5
+Weekday Midday,90,1
+Weekday Midday,91,9
+Weekday Midday,92,4
+Weekday Midday,93,5
+Weekday Midday,94,1
+Weekday Midday,95,4
+Weekday Midday,96,9
+Weekday Midday,97,8
+Weekday Midday,98,3
+Weekday Midday,99,5
+Weekday Midday,100,9
+Weekday Midday,101,14
+Weekday Midday,102,5
+Weekday Midday,103,7
+Weekday Midday,104,9
+Weekday PM Peak,1,15
+Weekday PM Peak,2,4
+Weekday PM Peak,3,7
+Weekday PM Peak,4,36
+Weekday PM Peak,5,33
+Weekday PM Peak,6,11
+Weekday PM Peak,7,22
+Weekday PM Peak,8,23
+Weekday PM Peak,9,20
+Weekday PM Peak,10,23
+Weekday PM Peak,11,12
+Weekday PM Peak,12,21
+Weekday PM Peak,13,17
+Weekday PM Peak,14,6
+Weekday PM Peak,15,16
+Weekday PM Peak,16,9
+Weekday PM Peak,17,16
+Weekday PM Peak,18,16
+Weekday PM Peak,19,17
+Weekday PM Peak,20,1
+Weekday PM Peak,21,27
+Weekday PM Peak,22,35
+Weekday PM Peak,23,13
+Weekday PM Peak,24,15
+Weekday PM Peak,25,4
+Weekday PM Peak,26,8
+Weekday PM Peak,27,10
+Weekday PM Peak,28,9
+Weekday PM Peak,29,41
+Weekday PM Peak,30,14
+Weekday PM Peak,31,14
+Weekday PM Peak,32,19
+Weekday PM Peak,33,18
+Weekday PM Peak,34,21
+Weekday PM Peak,35,19
+Weekday PM Peak,36,19
+Weekday PM Peak,37,24
+Weekday PM Peak,38,18
+Weekday PM Peak,39,13
+Weekday PM Peak,40,29
+Weekday PM Peak,41,17
+Weekday PM Peak,42,19
+Weekday PM Peak,43,43
+Weekday PM Peak,44,27
+Weekday PM Peak,45,5
+Weekday PM Peak,46,13
+Weekday PM Peak,47,19
+Weekday PM Peak,48,20
+Weekday PM Peak,49,13
+Weekday PM Peak,50,10
+Weekday PM Peak,51,5
+Weekday PM Peak,52,20
+Weekday PM Peak,53,22
+Weekday PM Peak,54,22
+Weekday PM Peak,55,13
+Weekday PM Peak,56,15
+Weekday PM Peak,57,5
+Weekday PM Peak,58,26
+Weekday PM Peak,59,16
+Weekday PM Peak,60,26
+Weekday PM Peak,61,29
+Weekday PM Peak,62,16
+Weekday PM Peak,63,10
+Weekday PM Peak,64,15
+Weekend,1,10
+Weekend,2,12
+Weekend,3,11
+Weekend,4,3
+Weekend,5,7
+Weekend,6,8
+Weekend,7,11
+Weekend,8,11
+Weekend,9,8
+Weekend,10,7
+Weekend,11,5
+Weekend,12,4
+Weekend,13,11
+Weekend,14,1
+Weekend,15,10
+Weekend,16,18
+Weekend,17,6
+Weekend,18,15
+Weekend,19,11
+Weekend,20,12
+Weekend,21,7
+Weekend,22,11
+Weekend,23,9
+Weekend,24,17
+Weekend,25,10
+Weekend,26,9
+Weekend,27,8
+Weekend,28,12
+Weekend,29,4
+Weekend,30,17
+Weekend,31,9
+Weekend,32,8
+Weekend,33,7
+Weekend,34,8
+Weekend,35,13
+Weekend,36,8
+Weekend,37,7
+Weekend,38,11
+Weekend,39,9
+Weekend,40,12
+Weekend,41,8
+Weekend,42,14
+Weekend,43,11
+Weekend,44,5
+Weekend,45,6
+Weekend,46,11
+Weekend,47,14
+Weekend,48,15
+Weekend,49,6
+Weekend,50,5
+Weekend,51,8
+Weekend,52,10
+Weekend,53,8
+Weekend,54,7
+Weekend,55,10
+Weekend,56,8
+Weekend,57,11
+Weekend,58,10
+Weekend,59,7
+Weekend,60,13
+Weekend,61,17
+Weekend,62,8
+Weekend,63,7
+Weekend,64,13
+Weekend,65,7
+Weekend,66,5
+Weekend,67,5
+Weekend,68,10
+Weekend,69,8
+Weekend,70,9
+Weekend,71,13
+Weekend,72,11
+Weekend,73,12
+Weekend,74,9
+Weekend,75,9
+Weekend,76,7
+Weekend,77,7
+Weekend,78,14
+Weekend,79,9
+Weekend,80,8
+Weekend,81,16
+Weekend,82,10
+Weekend,83,4
+Weekend,84,10
+Weekend,85,4
+Weekend,86,18
+Weekend,87,12
+Weekend,88,8
+Weekend,89,12
+Weekend,90,12
+Weekend,91,10
+Weekend,92,7
+Weekend,93,9
+Weekend,94,5
+Weekend,95,9
+Weekend,96,15
+Weekend,97,10
+Weekend,98,3
+Weekend,99,5
+Weekend,100,8
+Weekend,101,9
+Weekend,102,7
+Weekend,103,11
+Weekend,104,10
+Weekend,105,11
+Weekend,106,6
+Weekend,107,12
+Weekend,108,9
+Weekend,109,13
+Weekend,110,9
+Weekend,111,6
+Weekend,112,12

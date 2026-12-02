@@ -1,0 +1,5 @@
+parameter,value
+N_fleet,6.0
+capacity_C,14.0
+baseline_round_trip_min,42.0
+H_max_min,6.0
