@@ -13,7 +13,7 @@
       --bg-surface-hover: rgba(44, 44, 46, 0.85);
       --bg-elevated: rgba(44, 44, 46, 0.55);
       --border-hairline: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.22);
+      --border-strong: rgba(255, 255, 255, 0.24);
 
       --text-primary: #F5F5F7;
       --text-secondary: #86868B;
@@ -33,6 +33,7 @@
 
       /* Apple Spring Easing */
       --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -59,9 +60,22 @@
       inset: 0;
       pointer-events: none;
       background:
-        radial-gradient(60% 50% at 50% 0%, rgba(10, 132, 255, 0.11), transparent 70%),
+        radial-gradient(60% 50% at 50% 0%, rgba(10, 132, 255, 0.12), transparent 70%),
         radial-gradient(45% 40% at 85% 90%, rgba(100, 210, 255, 0.05), transparent 70%);
       z-index: 0;
+      animation: ambientBreathe 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientBreathe {
+      0% {
+        opacity: 0.78;
+        transform: scale(1);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.035);
+      }
     }
 
     /* Slide Deck Container */
@@ -80,10 +94,10 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 4.5vh 7vw 10vh;
+      padding: 4.5vh 7vw 10.5vh;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.97) translateY(10px);
+      transform: scale(0.975) translateY(12px);
       transition: opacity 0.55s var(--ease-apple), transform 0.55s var(--ease-apple);
     }
 
@@ -93,10 +107,316 @@
       transform: scale(1) translateY(0);
     }
 
+    /* ==================== NARRATION-SYNCED STEP ENGINE ==================== */
+    [data-step] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      transition:
+        opacity 0.58s var(--ease-spring),
+        transform 0.58s var(--ease-spring),
+        box-shadow 0.55s var(--ease-spring),
+        border-color 0.4s ease,
+        background-color 0.4s ease;
+    }
+
+    [data-step].revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Spotlight active beat: gently emphasizes the item currently being spoken about */
+    [data-step].spotlight-now {
+      border-color: rgba(10, 132, 255, 0.55) !important;
+      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.22), 0 14px 36px rgba(10, 132, 255, 0.14);
+    }
+
+    [data-step].spotlight-red.spotlight-now {
+      border-color: rgba(255, 69, 58, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(255, 69, 58, 0.25), 0 14px 36px rgba(255, 69, 58, 0.18);
+    }
+
+    [data-step].spotlight-green.spotlight-now {
+      border-color: rgba(48, 209, 88, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(48, 209, 88, 0.25), 0 14px 36px rgba(48, 209, 88, 0.18);
+    }
+
+    [data-step].spotlight-amber.spotlight-now {
+      border-color: rgba(255, 159, 10, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(255, 159, 10, 0.25), 0 14px 36px rgba(255, 159, 10, 0.18);
+    }
+
+    /* Pop-in for key terminology badges */
+    .term-pop {
+      opacity: 0;
+      transform: scale(0.84) translateY(6px);
+      transition: opacity 0.45s var(--ease-spring), transform 0.5s var(--ease-spring);
+    }
+
+    .term-pop.revealed {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Focus row highlight on tables (triggered by slide step) */
+    tr[data-focus-step] {
+      transition: background-color 0.4s ease, opacity 0.4s ease;
+    }
+
+    tr.row-focused td {
+      background: rgba(10, 132, 255, 0.15) !important;
+    }
+
+    tr.row-focused-amber td {
+      background: rgba(255, 159, 10, 0.13) !important;
+    }
+
+    tr.row-focused-green td {
+      background: rgba(48, 209, 88, 0.14) !important;
+    }
+
+    /* Highlighted bar row (Slide 8 lagged congestion beat) */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 78px;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.86rem;
+      padding: 0.25rem 0.45rem;
+      border-radius: 10px;
+      transition: background-color 0.4s ease, transform 0.4s var(--ease-spring);
+    }
+
+    .bar-row.row-glow-purple {
+      background: rgba(191, 90, 242, 0.16);
+      transform: scale(1.02);
+    }
+
+    /* Bar Fill Animation */
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.9s var(--ease-spring);
+    }
+
+    [data-step].revealed .bar-fill {
+      width: var(--target-w, 0%);
+    }
+
+    /* SVG Line Draw Animation */
+    .draw-path {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      transition: stroke-dashoffset 1.3s var(--ease-apple);
+    }
+
+    [data-step].revealed .draw-path {
+      stroke-dashoffset: 0;
+    }
+
+    /* Cleaning Funnel Cascade (Slide 5) */
+    .funnel-box {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring);
+    }
+
+    [data-step].revealed .funnel-box:nth-child(1) {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.05s;
+    }
+
+    [data-step].revealed .funnel-box:nth-child(2) {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.22s;
+    }
+
+    [data-step].revealed .funnel-box:nth-child(3) {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.38s;
+    }
+
+    [data-step].revealed .funnel-box:nth-child(4) {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.56s;
+    }
+
+    /* ==================== SLIDE 2 LIVE STORY ANIMATION ==================== */
+    @keyframes fifoCluster {
+      0% {
+        transform: translateX(0px);
+        opacity: 0;
+      }
+
+      6% {
+        opacity: 1;
+      }
+
+      52% {
+        transform: translateX(315px);
+        opacity: 1;
+      }
+
+      60% {
+        transform: translateX(335px);
+        opacity: 0;
+      }
+
+      100% {
+        transform: translateX(0px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes starvationPulse {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 0px rgba(255, 69, 58, 0));
+      }
+
+      50% {
+        filter: drop-shadow(0 0 12px rgba(255, 69, 58, 0.55));
+      }
+    }
+
+    @keyframes queueGrow {
+
+      0%,
+      15% {
+        opacity: 0.25;
+      }
+
+      45%,
+      85% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.25;
+      }
+    }
+
+    @keyframes pacedTravel {
+      0% {
+        transform: translateX(0px);
+        opacity: 0;
+      }
+
+      8% {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+
+      18% {
+        transform: translateX(0px);
+        opacity: 1;
+      }
+
+      90% {
+        transform: translateX(335px);
+        opacity: 1;
+      }
+
+      98% {
+        transform: translateX(350px);
+        opacity: 0;
+      }
+
+      100% {
+        transform: translateX(0px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes holdRing {
+
+      0%,
+      8% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      13% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+
+      20%,
+      100% {
+        opacity: 0;
+        transform: scale(1);
+      }
+    }
+
+    .sim-fifo-track.revealed .van-f1 {
+      animation: fifoCluster 7.5s linear infinite 0s;
+    }
+
+    .sim-fifo-track.revealed .van-f2 {
+      animation: fifoCluster 7.5s linear infinite 0.42s;
+    }
+
+    .sim-fifo-track.revealed .van-f3 {
+      animation: fifoCluster 7.5s linear infinite 0.84s;
+    }
+
+    .starv-group.revealed {
+      animation: starvationPulse 2.4s ease-in-out infinite;
+    }
+
+    .starv-group.revealed .q-dot-1 {
+      animation: queueGrow 7.5s ease-in-out infinite 0.2s;
+    }
+
+    .starv-group.revealed .q-dot-2 {
+      animation: queueGrow 7.5s ease-in-out infinite 0.7s;
+    }
+
+    .starv-group.revealed .q-dot-3 {
+      animation: queueGrow 7.5s ease-in-out infinite 1.2s;
+    }
+
+    .starv-group.revealed .q-dot-4 {
+      animation: queueGrow 7.5s ease-in-out infinite 1.7s;
+    }
+
+    .sim-paced-group.revealed .van-p1 {
+      animation: pacedTravel 7.5s linear infinite 0s;
+    }
+
+    .sim-paced-group.revealed .van-p2 {
+      animation: pacedTravel 7.5s linear infinite -2.5s;
+    }
+
+    .sim-paced-group.revealed .van-p3 {
+      animation: pacedTravel 7.5s linear infinite -5.0s;
+    }
+
+    .sim-paced-group.revealed .hold-indicator {
+      transform-origin: 48px 212px;
+      animation: holdRing 2.5s ease-in-out infinite;
+    }
+
+    /* ==================== SLIDE 12 TIMELINE HOLD BAR ==================== */
+    .hold-bar-rect {
+      transform-origin: 520px 58px;
+      transform: scaleX(0);
+      transition: transform 0.85s var(--ease-spring) 0.2s;
+    }
+
+    [data-step].revealed .hold-bar-rect {
+      transform: scaleX(1);
+    }
+
     /* Top Metadata Bar */
     .slide-meta {
       position: fixed;
-      top: 1.25rem;
+      top: 1.2rem;
       left: 2rem;
       right: 2rem;
       display: flex;
@@ -128,6 +448,37 @@
       height: 7px;
       border-radius: 50%;
       background: var(--accent);
+    }
+
+    /* Toggleable Presenter Cue Pill (Press C) */
+    .cue-bar {
+      position: fixed;
+      bottom: 4.55rem;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 780px;
+      padding: 0.42rem 1rem;
+      background: rgba(18, 18, 22, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      z-index: 95;
+      display: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cue-bar.visible {
+      display: block;
+    }
+
+    .cue-bar strong {
+      color: var(--teal);
+      font-weight: 600;
     }
 
     /* Typography Hierarchy */
@@ -201,15 +552,15 @@
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border-hairline);
       border-radius: 22px;
-      padding: 1.5rem 1.65rem;
+      padding: 1.45rem 1.6rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
     .bento-card.compact {
-      padding: 1.2rem 1.4rem;
+      padding: 1.15rem 1.35rem;
     }
 
     .bento-card.span-2 {
@@ -221,14 +572,14 @@
     }
 
     .bento-card h3 {
-      font-size: 1.15rem;
+      font-size: 1.14rem;
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--text-primary);
     }
 
     .bento-card p {
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       line-height: 1.48;
       color: var(--text-secondary);
     }
@@ -237,7 +588,7 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.5rem;
       font-size: 0.92rem;
       line-height: 1.45;
       color: var(--text-secondary);
@@ -250,14 +601,14 @@
 
     /* Big Metric Number */
     .metric-val {
-      font-size: clamp(1.85rem, 3.1vw, 2.75rem);
+      font-size: clamp(1.85rem, 3.1vw, 2.7rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.05;
     }
 
     .metric-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -265,7 +616,7 @@
     }
 
     .metric-sub {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-secondary);
       line-height: 1.38;
     }
@@ -301,7 +652,7 @@
       align-items: center;
       padding: 0.22rem 0.65rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.02em;
       width: fit-content;
@@ -310,25 +661,31 @@
     .badge-green {
       background: rgba(48, 209, 88, 0.16);
       color: var(--green);
-      border: 1px solid rgba(48, 209, 88, 0.3);
+      border: 1px solid rgba(48, 209, 88, 0.35);
     }
 
     .badge-red {
       background: rgba(255, 69, 58, 0.16);
       color: var(--red);
-      border: 1px solid rgba(255, 69, 58, 0.3);
+      border: 1px solid rgba(255, 69, 58, 0.35);
     }
 
     .badge-amber {
       background: rgba(255, 159, 10, 0.16);
       color: var(--amber);
-      border: 1px solid rgba(255, 159, 10, 0.3);
+      border: 1px solid rgba(255, 159, 10, 0.35);
     }
 
     .badge-blue {
       background: rgba(10, 132, 255, 0.16);
       color: var(--accent);
-      border: 1px solid rgba(10, 132, 255, 0.3);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+    }
+
+    .badge-purple {
+      background: rgba(191, 90, 242, 0.16);
+      color: var(--purple);
+      border: 1px solid rgba(191, 90, 242, 0.35);
     }
 
     .badge-neutral {
@@ -340,7 +697,7 @@
     /* Split Layout */
     .split-layout {
       display: grid;
-      grid-template-columns: 1fr 1.1fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 3rem;
       align-items: center;
       width: 100%;
@@ -367,7 +724,7 @@
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border-hairline);
       border-radius: 24px;
-      padding: 1.5rem 1.75rem;
+      padding: 1.45rem 1.7rem;
       width: 100%;
     }
 
@@ -375,22 +732,22 @@
     table.apple-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       text-align: left;
     }
 
     table.apple-table th {
       color: var(--text-secondary);
       font-weight: 600;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      padding: 0.65rem 0.75rem;
+      padding: 0.6rem 0.75rem;
       border-bottom: 1px solid var(--border-hairline);
     }
 
     table.apple-table td {
-      padding: 0.7rem 0.75rem;
+      padding: 0.68rem 0.75rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       color: var(--text-primary);
       vertical-align: middle;
@@ -400,24 +757,12 @@
       border-bottom: none;
     }
 
-    table.apple-table tr.highlight-row td {
-      background: rgba(10, 132, 255, 0.09);
-    }
-
     /* Bar Chart Rows */
     .bar-list {
       display: flex;
       flex-direction: column;
-      gap: 0.8rem;
+      gap: 0.62rem;
       width: 100%;
-    }
-
-    .bar-row {
-      display: grid;
-      grid-template-columns: 155px 1fr 78px;
-      align-items: center;
-      gap: 0.85rem;
-      font-size: 0.86rem;
     }
 
     .bar-label {
@@ -432,12 +777,6 @@
       border-radius: 999px;
       overflow: hidden;
       position: relative;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.6s var(--ease-apple);
     }
 
     .bar-num {
@@ -462,7 +801,6 @@
       border: 1px solid var(--border-hairline);
       border-radius: 20px;
       padding: 1.35rem 1.25rem;
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -500,27 +838,26 @@
       font-family: var(--font-mono);
       font-size: clamp(0.95rem, 1.45vw, 1.22rem);
       color: var(--text-primary);
-      letter-spacing: -0.01em;
     }
 
     .eq-desc {
       font-size: 0.86rem;
       color: var(--text-secondary);
       text-align: right;
-      max-width: 30ch;
+      max-width: 32ch;
     }
 
     /* Author Tag */
     .author-strip {
       display: flex;
-      gap: 1rem;
-      margin-top: 2rem;
+      gap: 0.85rem;
+      margin-top: 1.75rem;
       flex-wrap: wrap;
       justify-content: center;
     }
 
     .author-chip {
-      padding: 0.5rem 1.1rem;
+      padding: 0.48rem 1.1rem;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 999px;
@@ -532,12 +869,12 @@
     /* Floating Glass Pill Controls */
     .hud-controls {
       position: fixed;
-      bottom: 1.5rem;
+      bottom: 1.35rem;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       padding: 0.45rem 0.85rem;
       background: var(--bg-surface);
       backdrop-filter: blur(20px);
@@ -552,16 +889,21 @@
       border: none;
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 500;
       cursor: pointer;
-      padding: 0.35rem 0.65rem;
+      padding: 0.34rem 0.62rem;
       border-radius: 999px;
-      transition: background 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .hud-btn:hover {
       background: var(--bg-surface-hover);
+    }
+
+    .hud-btn.active-toggle {
+      background: rgba(10, 132, 255, 0.22);
+      color: var(--teal);
     }
 
     .hud-counter {
@@ -576,6 +918,31 @@
       width: 1px;
       height: 16px;
       background: var(--border-hairline);
+    }
+
+    /* Step Dots inside HUD */
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 0.25rem;
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .step-dot.done {
+      background: var(--accent);
+    }
+
+    .step-dot.current-dot {
+      background: var(--text-primary);
+      transform: scale(1.25);
     }
 
     /* Slide Overview Modal */
@@ -678,6 +1045,16 @@
         grid-column: span 1;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 
@@ -689,425 +1066,548 @@
   <!-- Minimal Top Header -->
   <div class="slide-meta">
     <span id="sectionLabel">Dynamic Headway Pacing · Group 12</span>
-    <span class="speaker-pill"><span class="speaker-dot" id="speakerDot"></span><span id="speakerLabel">Speaker
-        A</span></span>
+    <span class="speaker-pill"><span class="speaker-dot" id="speakerDot"></span><span id="speakerLabel">Dean (Speaker
+        A)</span></span>
   </div>
+
+  <!-- Toggleable Narration Cue Bar (Press C) -->
+  <div class="cue-bar" id="cueBar"></div>
 
   <main class="deck" id="deck">
 
     <!-- ==================== SLIDE 1: TITLE ==================== -->
-    <section class="slide active" data-title="Title & Overview" data-speaker="Speaker A" data-section="Introduction">
+    <section class="slide active" data-title="Title & Overview" data-speaker="Dean (Speaker A)"
+      data-section="Introduction"
+      data-cues='["&quot;...strategy called Dynamic Headway Pacing...&quot;","&quot;...we discovered an important trade-off...&quot;"]'>
       <span class="eyebrow">Research Paper Presentation · Group 12</span>
       <h1>Dynamic Headway and Queue-Aware Dispatch Optimization.</h1>
-      <p class="lead">Testing a software-only holding rule against Fill-and-Go dispatch in feeder transit terminals
-        using gradient-boosted delay forecasts and discrete-event simulation.</p>
       <div class="author-strip">
         <span class="author-chip">Dean James G. Salvacion</span>
         <span class="author-chip">Joshua C. De Mesa</span>
       </div>
+      <div style="display:flex; gap:0.85rem; margin-top:1.65rem; flex-wrap:wrap; justify-content:center;">
+        <span class="badge badge-blue term-pop" data-step="1"
+          style="font-size:0.86rem; padding:0.42rem 0.95rem;">Dynamic Headway Pacing · ML Forecast + Discrete-Event
+          Simulation</span>
+        <span class="badge badge-amber term-pop" data-step="2"
+          style="font-size:0.86rem; padding:0.42rem 0.95rem;">Preview: An Unexpected Operational Trade-Off</span>
+      </div>
     </section>
 
-    <!-- ==================== SLIDE 2: THE PROBLEM ==================== -->
-    <section class="slide" data-title="The Problem: FIFO vs. Pacing" data-speaker="Speaker A"
-      data-section="1 · Introduction">
+    <!-- ==================== SLIDE 2: NARRATION-SYNCED FIFO VS PACING ==================== -->
+    <section class="slide" data-title="The Problem: FIFO vs. Pacing" data-speaker="Dean (Speaker A)"
+      data-section="1 · Introduction"
+      data-cues='["&quot;...Fill-and-Go policy, or FIFO...&quot;","&quot;...known as bus bunching.&quot;","&quot;We call these periods fleet starvation.&quot;","&quot;...proposed alternative: Dynamic Headway Pacing.&quot;","&quot;First, advisory-only... Second, six minutes...&quot;"]'>
       <div class="split-layout">
         <div class="text-col">
           <span class="eyebrow">The Operational Problem</span>
           <h2>Fill-and-Go ignores the road.</h2>
-          <p class="lead">Feeder terminals (UV Express, Modern PUV) release vehicles as soon as they fill. During peak
-            hours, vehicles bunch on the corridor and return together—leaving the terminal empty while queues build.</p>
-          <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.7rem;">
+          <p class="lead">Vehicles depart immediately once full—simple, zero coordination, but blind to corridor
+            congestion.</p>
+
+          <!-- Key Concept Pills that pop up on exact spoken phrases -->
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1.15rem;">
+            <span class="badge badge-neutral term-pop" data-step="1">Fill-and-Go (FIFO)</span>
+            <span class="badge badge-red term-pop" data-step="2">Bus Bunching</span>
+            <span class="badge badge-amber term-pop" data-step="3">Fleet Starvation</span>
+            <span class="badge badge-green term-pop" data-step="4">Dynamic Headway Pacing</span>
+          </div>
+
+          <div style="margin-top: 1.3rem; display: flex; flex-direction: column; gap: 0.65rem;" data-step="5">
             <div style="display:flex; gap:0.6rem; align-items:center;">
-              <span class="badge badge-blue">Advisory Only</span>
-              <span style="color:var(--text-secondary); font-size:0.9rem;">Software-only rule; zero physical sensors
-                required.</span>
+              <span class="badge badge-blue">Advisory-Only</span>
+              <span style="color:var(--text-secondary); font-size:0.9rem;">Software-only recommendation; zero physical
+                sensors.</span>
             </div>
             <div style="display:flex; gap:0.6rem; align-items:center;">
-              <span class="badge badge-amber">6-Min Cap</span>
-              <span style="color:var(--text-secondary); font-size:0.9rem;">Maximum hold capped to keep waits acceptable
-                to riders.</span>
+              <span class="badge badge-amber">6-Min Max Hold</span>
+              <span style="color:var(--text-secondary); font-size:0.9rem;">Capped to protect passengers already inside a
+                full van.</span>
             </div>
           </div>
         </div>
 
-        <div class="visual-panel">
-          <svg viewBox="0 0 460 280" width="100%" aria-label="FIFO Bunching vs Dynamic Headway Pacing">
-            <!-- FIFO Panel -->
-            <text x="16" y="26" fill="#FF453A" font-size="11" font-weight="600" letter-spacing="1">FILL-AND-GO (FIFO) —
-              BUNCHING &amp; STARVATION</text>
-            <line x1="16" y1="68" x2="444" y2="68" stroke="rgba(255,255,255,0.16)" stroke-width="2"
-              stroke-dasharray="4 4" />
-            <!-- Bunched buses -->
-            <rect x="44" y="52" width="46" height="30" rx="8" fill="rgba(255,69,58,0.22)" stroke="#FF453A"
-              stroke-width="1.5" />
-            <text x="67" y="71" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V1</text>
-            <rect x="98" y="52" width="46" height="30" rx="8" fill="rgba(255,69,58,0.22)" stroke="#FF453A"
-              stroke-width="1.5" />
-            <text x="121" y="71" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V2</text>
-            <rect x="152" y="52" width="46" height="30" rx="8" fill="rgba(255,69,58,0.22)" stroke="#FF453A"
-              stroke-width="1.5" />
-            <text x="175" y="71" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V3</text>
-            <!-- Huge starvation gap -->
-            <line x1="212" y1="68" x2="430" y2="68" stroke="#FF453A" stroke-width="2" />
-            <text x="321" y="56" fill="#86868B" font-size="11" text-anchor="middle">Long empty-bay gap (Fleet
-              Starvation)</text>
-            <text x="121" y="106" fill="#86868B" font-size="10.5" text-anchor="middle">Bunched departures compete for
-              curb &amp; return together</text>
+        <div class="visual-panel" style="padding:1.25rem 1.4rem;">
+          <svg viewBox="0 0 460 300" width="100%" aria-label="Narration-synced FIFO vs Dynamic Headway Pacing">
+            <!-- STEP 1: FIFO Track & Vans -->
+            <g class="sim-fifo-track" data-step="1">
+              <text x="14" y="20" fill="#86868B" font-size="11" font-weight="600" letter-spacing="0.8">UPPER ·
+                FILL-AND-GO (FIFO)</text>
+              <rect x="14" y="42" width="54" height="56" rx="10" fill="rgba(255,255,255,0.04)"
+                stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+              <text x="41" y="112" fill="#86868B" font-size="9.5" text-anchor="middle">TERMINAL</text>
+              <line x1="72" y1="70" x2="446" y2="70" stroke="rgba(255,255,255,0.16)" stroke-width="2"
+                stroke-dasharray="5 5" />
+              <!-- 3 Bunched Vans -->
+              <g class="van-f1">
+                <rect x="30" y="56" width="38" height="24" rx="7" fill="rgba(255,69,58,0.28)" stroke="#FF453A"
+                  stroke-width="1.5" />
+                <text x="49" y="72" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V1</text>
+              </g>
+              <g class="van-f2">
+                <rect x="30" y="56" width="38" height="24" rx="7" fill="rgba(255,69,58,0.28)" stroke="#FF453A"
+                  stroke-width="1.5" />
+                <text x="49" y="72" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V2</text>
+              </g>
+              <g class="van-f3">
+                <rect x="30" y="56" width="38" height="24" rx="7" fill="rgba(255,69,58,0.28)" stroke="#FF453A"
+                  stroke-width="1.5" />
+                <text x="49" y="72" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V3</text>
+              </g>
+            </g>
 
-            <line x1="16" y1="138" x2="444" y2="138" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+            <!-- STEP 2: "Bus Bunching" pops up right on cue -->
+            <g class="term-pop" data-step="2">
+              <rect x="292" y="34" width="144" height="22" rx="11" fill="rgba(255,69,58,0.2)" stroke="#FF453A"
+                stroke-width="1.2" />
+              <text x="364" y="49" fill="#FF453A" font-size="10" font-weight="700" text-anchor="middle">BUS
+                BUNCHING</text>
+            </g>
 
-            <!-- Paced Panel -->
-            <text x="16" y="168" fill="#30D158" font-size="11" font-weight="600" letter-spacing="1">DYNAMIC HEADWAY
-              PACING — EVEN SPACING</text>
-            <line x1="16" y1="212" x2="444" y2="212" stroke="rgba(255,255,255,0.16)" stroke-width="2"
-              stroke-dasharray="4 4" />
-            <rect x="44" y="196" width="46" height="30" rx="8" fill="rgba(48,209,88,0.2)" stroke="#30D158"
-              stroke-width="1.5" />
-            <text x="67" y="215" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V1</text>
+            <!-- STEP 3: "Fleet Starvation" pops up & pulses right on cue -->
+            <g class="starv-group term-pop" data-step="3">
+              <rect x="82" y="34" width="176" height="24" rx="12" fill="rgba(255,159,10,0.22)" stroke="#FF9F0A"
+                stroke-width="1.4" />
+              <text x="170" y="50" fill="#FF9F0A" font-size="10.5" font-weight="700" text-anchor="middle">FLEET
+                STARVATION</text>
+              <!-- Passenger queue dots piling up at empty bay -->
+              <circle class="q-dot-1" cx="23" cy="88" r="3.2" fill="#FF9F0A" />
+              <circle class="q-dot-2" cx="33" cy="88" r="3.2" fill="#FF9F0A" />
+              <circle class="q-dot-3" cx="43" cy="88" r="3.2" fill="#FF9F0A" />
+              <circle class="q-dot-4" cx="53" cy="88" r="3.2" fill="#FF9F0A" />
+              <text x="260" y="112" fill="#FF9F0A" font-size="10" text-anchor="middle">Passengers waiting · Zero
+                vehicles at bay</text>
+            </g>
 
-            <rect x="196" y="196" width="46" height="30" rx="8" fill="rgba(10,132,255,0.22)" stroke="#0A84FF"
-              stroke-width="1.5" />
-            <text x="219" y="215" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V2</text>
+            <line x1="14" y1="140" x2="446" y2="140" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
 
-            <rect x="348" y="196" width="46" height="30" rx="8" fill="rgba(10,132,255,0.22)" stroke="#0A84FF"
-              stroke-width="1.5" />
-            <text x="371" y="215" fill="#F5F5F7" font-size="11" font-weight="600" text-anchor="middle">V3</text>
-
-            <text x="143" y="202" fill="#64D2FF" font-size="10.5" font-family="monospace"
-              text-anchor="middle">H_target</text>
-            <text x="295" y="202" fill="#64D2FF" font-size="10.5" font-family="monospace"
-              text-anchor="middle">H_target</text>
-            <text x="230" y="254" fill="#86868B" font-size="10.5" text-anchor="middle">Target gap = Forecast Round-Trip
-              Cycle Time ÷ Fleet Size (N)</text>
+            <!-- STEP 4: Dynamic Headway Pacing reveals on cue -->
+            <g class="sim-paced-group" data-step="4">
+              <text x="14" y="166" fill="#30D158" font-size="11" font-weight="600" letter-spacing="0.8">LOWER · DYNAMIC
+                HEADWAY PACING</text>
+              <rect x="14" y="186" width="54" height="56" rx="10" fill="rgba(48,209,88,0.06)"
+                stroke="rgba(48,209,88,0.3)" stroke-width="1" />
+              <text x="41" y="255" fill="#86868B" font-size="9.5" text-anchor="middle">TERMINAL</text>
+              <circle class="hold-indicator" cx="48" cy="212" r="22" fill="none" stroke="#FF9F0A" stroke-width="1.5"
+                stroke-dasharray="3 3" />
+              <line x1="72" y1="214" x2="446" y2="214" stroke="rgba(255,255,255,0.16)" stroke-width="2"
+                stroke-dasharray="5 5" />
+              <g class="van-p1">
+                <rect x="30" y="200" width="38" height="24" rx="7" fill="rgba(48,209,88,0.24)" stroke="#30D158"
+                  stroke-width="1.5" />
+                <text x="49" y="216" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V1</text>
+              </g>
+              <g class="van-p2">
+                <rect x="30" y="200" width="38" height="24" rx="7" fill="rgba(10,132,255,0.26)" stroke="#0A84FF"
+                  stroke-width="1.5" />
+                <text x="49" y="216" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V2</text>
+              </g>
+              <g class="van-p3">
+                <rect x="30" y="200" width="38" height="24" rx="7" fill="rgba(100,210,255,0.24)" stroke="#64D2FF"
+                  stroke-width="1.5" />
+                <text x="49" y="216" fill="#F5F5F7" font-size="10" font-weight="600" text-anchor="middle">V3</text>
+              </g>
+              <text x="260" y="255" fill="#64D2FF" font-size="10.5" font-family="monospace" text-anchor="middle">Target
+                Spacing = Estimated Cycle Time ÷ Vehicles (N)</text>
+              <text x="260" y="278" fill="#86868B" font-size="10" text-anchor="middle">Short controlled hold keeps
+                departures evenly spaced</text>
+            </g>
           </svg>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 3: RQ & HYPOTHESES ==================== -->
-    <section class="slide" data-title="Research Questions & Hypotheses" data-speaker="Speaker A"
-      data-section="1 · Introduction">
+    <section class="slide" data-title="Research Questions & Hypotheses" data-speaker="Dean (Speaker A)"
+      data-section="1 · Introduction"
+      data-cues='["&quot;Our first research question... LightGBM (H1)...&quot;","&quot;Our second research question... passengers (H2)...&quot;","&quot;Third research question... starvation &amp; variability (H3, H4)...&quot;","&quot;Lastly, Research Question 4... sensitivity...&quot;","&quot;...reported a negative result for Hypothesis 2.&quot;"]'>
       <span class="eyebrow">Scope &amp; Hypotheses</span>
       <h2>Four Questions. One Honest Trade-Off.</h2>
       <div class="bento-grid cols-2">
-        <div class="bento-card">
+        <div class="bento-card compact" data-step="1">
           <span class="badge badge-blue">RQ1 · H1</span>
           <h3>Pre-Departure Delay Forecasting</h3>
-          <p>Can a gradient-boosted model (LightGBM) with lagged congestion beat a calendar average and linear
-            regression on MAE?</p>
+          <p>Can <strong>LightGBM</strong> with lagged congestion beat calendar average and linear regression on MAE?
+          </p>
         </div>
-        <div class="bento-card">
+        <div class="bento-card compact" data-step="2">
           <span class="badge badge-blue">RQ2 · H2</span>
           <h3>Mean Passenger Waiting Time</h3>
-          <p>Compared with Fill-and-Go (FIFO), does forecast-based holding reduce average passenger waiting time?</p>
+          <p>Compared with Fill-and-Go (FIFO), does forecast-based holding reduce average passenger wait?</p>
         </div>
-        <div class="bento-card">
+        <div class="bento-card compact" data-step="3">
           <span class="badge badge-blue">RQ3 · H3 &amp; H4</span>
           <h3>Starvation &amp; Headway Regularity</h3>
-          <p>Does pacing reduce fleet starvation minutes and make consecutive departures more evenly spaced?</p>
+          <p>Does Dynamic Headway Pacing lower fleet starvation and headway variability?</p>
         </div>
-        <div class="bento-card">
+        <div class="bento-card compact" data-step="4">
           <span class="badge badge-blue">RQ4 · Sensitivity</span>
           <h3>Hold Cap &amp; Fleet Size</h3>
-          <p>How do the maximum hold cap (6 vs. 10 min) and fleet size (5, 6, 8 vehicles) shift the trade-off?</p>
+          <p>How do changing the hold cap (6 → 10 min) and fleet size (5, 6, 8 vehicles) shift outcomes?</p>
+        </div>
+        <div class="bento-card compact spotlight-amber" data-step="5"
+          style="grid-column:span 2; border-color:rgba(255,159,10,0.38); background:rgba(255,159,10,0.08);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <span style="font-size:0.93rem; color:var(--text-primary);"><strong>Key Contribution:</strong> We didn't
+              just test if pacing worked—we investigated &amp; reported a <strong>negative result for
+                H2</strong>.</span>
+            <span class="badge badge-amber">Capped Rule · Leak-Free ML · Paired Sim</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 4: RELATED WORK ==================== -->
-    <section class="slide" data-title="Related Work & Research Gap" data-speaker="Speaker A"
-      data-section="2 · Related Work">
+    <!-- ==================== SLIDE 4: RELATED WORK (2020-2024) ==================== -->
+    <section class="slide" data-title="Related Work & Research Gap" data-speaker="Dean (Speaker A)"
+      data-section="2 · Related Work"
+      data-cues='["&quot;Bunching dynamics (Rezazada 2024, Chen 2022)...&quot;","&quot;Holding as optimization &amp; passenger cost trade-off...&quot;","&quot;LightGBM forecasting, DES &amp; Negative Binomial...&quot;","&quot;Here is the gap: single, unscheduled Fill-and-Go terminal.&quot;"]'>
       <span class="eyebrow">Recent Literature (2020–2024)</span>
       <h2>Current Research &amp; Our Gap.</h2>
       <div class="bento-grid cols-4" style="margin-top:1.1rem;">
-        <div class="bento-card compact">
+        <div class="bento-card compact" data-step="1">
           <span class="badge badge-blue">Rezazada et al. (2024)</span>
           <h3>Bunching Dynamics</h3>
           <p>Synthesizes demand, supply &amp; control perspectives; paired with <strong>Chen et al. (2022)</strong> on
             real-world link vs. stop headway counteractions.</p>
         </div>
-        <div class="bento-card compact">
+        <div class="bento-card compact" data-step="2">
           <span class="badge badge-blue">Rodriguez et al. (2023)</span>
-          <h3>Holding Optimization</h3>
-          <p>Extends <strong>Wang &amp; Sun (2020)</strong> with deep RL for cooperative holding under stochastic travel
-            times, minimizing total passenger cost.</p>
+          <h3>Holding Trade-Off</h3>
+          <p>Extends <strong>Wang &amp; Sun (2020)</strong> via deep RL minimizing total passenger cost—delaying onboard
+            riders to smooth waits downstream.</p>
         </div>
-        <div class="bento-card compact">
+        <div class="bento-card compact" data-step="3">
           <span class="badge badge-blue">Yu et al. (2024)</span>
           <h3>LightGBM Delay</h3>
           <p>Demonstrates LightGBM's strength for tabular bus arrival-time and delay forecasting across temporal,
-            weather, and congestion features.</p>
+            weather &amp; congestion features.</p>
         </div>
-        <div class="bento-card compact">
+        <div class="bento-card compact" data-step="3">
           <span class="badge badge-blue">Soza-Parra et al. (2023)</span>
-          <h3>DES &amp; NegBin Arrivals</h3>
+          <h3>DES &amp; NegBin</h3>
           <p>Discrete-event transit simulation (SimPy, 2024) paired with <strong>Mishra et al. (2023)</strong> on
-            Negative Binomial overdispersed passenger demand.</p>
+            Negative Binomial overdispersed demand.</p>
         </div>
-        <div class="bento-card"
-          style="grid-column: span 4; border-color: rgba(10,132,255,0.35); background: rgba(10,132,255,0.08);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-            <div>
-              <span class="eyebrow" style="margin-bottom:0.25rem;">The Gap Addressed</span>
-              <h3>Single Unscheduled Fill-and-Go Terminal</h3>
-              <p style="color:var(--text-primary); opacity:0.88;">Recent holding frameworks (including multi-agent RL)
-                assume <strong>scheduled routes with multi-stop telemetry</strong>. Here there is <strong>no
-                  timetable</strong>, zero roadside sensors, vehicles leave when full, and control acts <strong>only at
-                  the terminal</strong> via forecast cycle time ÷ fleet size.</p>
-            </div>
+        <div class="bento-card" data-step="4"
+          style="grid-column: span 4; border-color: rgba(10,132,255,0.45); background: rgba(10,132,255,0.09);">
+          <div>
+            <span class="eyebrow" style="margin-bottom:0.25rem;">The Gap Addressed</span>
+            <h3>Single, Unscheduled Fill-and-Go Terminal</h3>
+            <p style="color:var(--text-primary); opacity:0.88;">Recent holding frameworks assume <strong>scheduled
+                routes with multi-stop telemetry</strong>. Here there is <strong>no timetable</strong>, zero roadside
+              sensors, vehicles leave when full, and control acts <strong>only at the terminal</strong>.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 5: SYNTHETIC DATASET ==================== -->
-    <section class="slide" data-title="Synthetic Dataset & Overdispersion" data-speaker="Speaker B"
-      data-section="3 · Dataset">
+    <section class="slide" data-title="Synthetic Dataset & Overdispersion" data-speaker="Joshua (Speaker B)"
+      data-section="3 · Dataset"
+      data-cues='["&quot;...data used in this study are synthetic (seed 12)...&quot;","&quot;Starting with 1,871 raw... left with 1,804 analysis-ready.&quot;","&quot;...ranged from 1.21 to 4.43... Negative Binomial distribution.&quot;"]'>
       <span class="eyebrow">Data Transparency &amp; Pipeline</span>
       <h2>Synthetic Telemetry &amp; Bursty Arrivals.</h2>
       <div class="bento-grid">
-        <div class="bento-card span-2">
-          <h3>Cleaning Pipeline <span class="mono"
-              style="font-size:0.82rem; color:var(--text-secondary); font-weight:400;">(generate_data.py · seed
-              12)</span></h3>
-          <p>28 days (Aug 3–30, 2026) of 15-min slots (05:00–21:45) mirroring TomTom/HERE + Open-Meteo + PH calendar.
-            Synthetic data test <strong>methods and policy behavior</strong>, not a live corridor.</p>
-          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.65rem; margin-top:0.75rem;">
-            <div style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
+        <div class="bento-card span-2" data-step="1">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3>Cleaning Pipeline <span class="mono"
+                style="font-size:0.8rem; color:var(--text-secondary); font-weight:400;">(generate_data.py · seed
+                12)</span></h3>
+            <span class="badge badge-amber">SYNTHETIC · 28 Days · 1,904 Slots</span>
+          </div>
+          <p>Mirrors TomTom/HERE routing APIs + Open-Meteo + PH calendar (Aug 3–30, 2026; 05:00–21:45). Tests
+            <strong>methodology &amp; policy behavior</strong>, not a live corridor.</p>
+
+          <!-- Step 2: Cleaning Funnel Cascade -->
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.65rem; margin-top:0.5rem;"
+            data-step="2">
+            <div class="funnel-box"
+              style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
               <div class="mono" style="font-size:1.25rem; font-weight:700;">1,871</div>
               <div style="font-size:0.72rem; color:var(--text-secondary);">Raw Records</div>
             </div>
-            <div style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
+            <div class="funnel-box"
+              style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
               <div class="mono c-red" style="font-size:1.25rem; font-weight:700;">−3</div>
               <div style="font-size:0.72rem; color:var(--text-secondary);">Duplicates</div>
             </div>
-            <div style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
+            <div class="funnel-box"
+              style="background:var(--bg-elevated); padding:0.75rem; border-radius:14px; text-align:center;">
               <div class="mono c-red" style="font-size:1.25rem; font-weight:700;">−64</div>
               <div style="font-size:0.72rem; color:var(--text-secondary);">50 NA / 14 Range</div>
             </div>
-            <div
-              style="background:rgba(48,209,88,0.14); border:1px solid rgba(48,209,88,0.3); padding:0.75rem; border-radius:14px; text-align:center;">
+            <div class="funnel-box"
+              style="background:rgba(48,209,88,0.16); border:1px solid rgba(48,209,88,0.4); padding:0.75rem; border-radius:14px; text-align:center;">
               <div class="mono c-green" style="font-size:1.25rem; font-weight:700;">1,804</div>
               <div style="font-size:0.72rem; color:var(--text-primary);">Analysis-Ready</div>
             </div>
           </div>
-          <p style="font-size:0.82rem; margin-top:0.4rem;">Missing 15-min slots were logged, never interpolated, so no
-            target values were invented.</p>
+          <p style="font-size:0.81rem; margin-top:0.25rem;" data-step="2">Missing 15-min intervals were logged—never
+            interpolated—so no delay values were invented.</p>
         </div>
 
-        <div class="bento-card">
-          <span class="badge badge-amber">Overdispersed Arrivals</span>
-          <h3>Why Negative Binomial?</h3>
-          <p>In a 336-interval tally, variance-to-mean ratios ranged from <strong>1.21 to 4.43</strong> (PM peak: mean
-            17.5, VMR 4.43).</p>
-          <p style="margin-top:0.25rem;">A plain Poisson model (VMR = 1) would understate queue bursts and flatter every
-            dispatch rule.</p>
+        <!-- Step 3: Overdispersion & Negative Binomial -->
+        <div class="bento-card spotlight-amber" data-step="3">
+          <span class="badge badge-amber">Negative Binomial</span>
+          <h3>Overdispersed Arrivals</h3>
+          <p>336-interval tally showed variance-to-mean ratios far above Poisson's 1.0:</p>
+          <div style="display:flex; flex-direction:column; gap:0.45rem; margin-top:0.25rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.78rem;">
+              <span style="width:65px; color:var(--text-secondary);">Poisson</span>
+              <div class="bar-track" style="flex:1;">
+                <div class="bar-fill" style="--target-w:22%; background:var(--text-secondary);"></div>
+              </div>
+              <span class="mono" style="width:32px;">1.00</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.78rem;">
+              <span style="width:65px; color:var(--text-secondary);">Weekend</span>
+              <div class="bar-track" style="flex:1;">
+                <div class="bar-fill" style="--target-w:27%; background:var(--teal);"></div>
+              </div>
+              <span class="mono" style="width:32px;">1.21</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.78rem;">
+              <span style="width:65px; color:var(--text-primary);">PM Peak</span>
+              <div class="bar-track" style="flex:1;">
+                <div class="bar-fill" style="--target-w:100%; background:var(--amber);"></div>
+              </div>
+              <span class="mono c-amber" style="width:32px;">4.43</span>
+            </div>
+          </div>
+          <p style="font-size:0.81rem; margin-top:0.2rem;">Poisson would underestimate sudden bursts and flatter
+            dispatch policies.</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 6: TARGET LEAKAGE ==================== -->
-    <section class="slide" data-title="Preventing Target Leakage" data-speaker="Speaker B" data-section="3 · Dataset">
+    <section class="slide" data-title="Preventing Target Leakage" data-speaker="Joshua (Speaker B)"
+      data-section="3 · Dataset"
+      data-cues='["&quot;...target leakage... achieved an R-squared of 1.000.&quot;","&quot;First, residual traffic delay (traffic_delay_min)...&quot;","&quot;Second, pre_departure_congestion_lag (15 min prior)...&quot;","&quot;And third, chronological split (Weeks 1–3 vs Week 4).&quot;"]'>
       <span class="eyebrow">Methodological Safeguard</span>
       <h2>Eliminating Target Leakage.</h2>
-      <p class="lead">A model given information from the trip it is predicting looks perfect offline—and fails
-        completely in production.</p>
-      <div class="bento-grid cols-2" style="margin-top:1.75rem;">
-        <div class="bento-card" style="border-color: rgba(255,69,58,0.35);">
-          <span class="badge badge-red">Early Flawed Design</span>
+      <p class="lead">Giving a model information from the trip it is predicting looks perfect offline—and fails in real
+        deployment.</p>
+      <div class="bento-grid cols-2" style="margin-top:1.5rem;">
+        <div class="bento-card spotlight-red" data-step="1" style="border-color: rgba(255,69,58,0.4);">
+          <span class="badge badge-red">Target Leakage Trap</span>
           <h3>Same-Trip Ratio Leakage</h3>
-          <div class="metric-val c-red" style="margin:0.5rem 0;">R² = 1.000</div>
+          <div class="metric-val c-red" style="margin:0.4rem 0;">R² = 1.000</div>
           <p>Defining congestion as <span class="mono" style="color:var(--text-primary);">trip_duration /
-              free_flow</span> on the same trip let the model algebraically reconstruct the target.</p>
+              free_flow</span> on the same trip handed the model the answer before release.</p>
         </div>
 
-        <div class="bento-card" style="border-color: rgba(48,209,88,0.35);">
-          <span class="badge badge-green">Leak-Free Fix</span>
-          <h3>Pre-Departure Inputs &amp; Time Split</h3>
+        <div class="bento-card spotlight-green" data-step="2" style="border-color: rgba(48,209,88,0.38);">
+          <span class="badge badge-green">Three-Part Leak-Free Fix</span>
+          <h3>Realistic Pre-Departure Pipeline</h3>
           <ul>
-            <li><strong>1. Residual Target:</strong> Predict <span class="mono">traffic_delay_min</span> (extra minutes
-              above 42.0-min baseline).</li>
-            <li><strong>2. Lagged Congestion Only:</strong> Restrict telemetry to <span
-                class="mono">pre_departure_congestion_lag</span> observed 15 min prior.</li>
-            <li><strong>3. Chronological Split:</strong> Train on Weeks 1–3; hold out Week 4 for evaluation (no random
-              shuffling).</li>
+            <li data-step="2"><strong>1. Residual Target:</strong> Predict <span
+                class="mono c-green">traffic_delay_min</span> (beyond 42-min baseline, floored at 0).</li>
+            <li data-step="3"><strong>2. Lagged Congestion Only:</strong> Restrict to <span
+                class="mono c-teal">pre_departure_congestion_lag</span> (15 min prior).</li>
+            <li data-step="4"><strong>3. Chronological Split:</strong> Train Weeks 1–3; hold out <strong>Week 4</strong>
+              completely.</li>
           </ul>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 7: EDA PART 1 ==================== -->
-    <section class="slide" data-title="EDA: Distribution & Assumptions" data-speaker="Speaker B"
-      data-section="4 · Exploratory Analysis (R)">
+    <section class="slide" data-title="EDA: Distribution & Assumptions" data-speaker="Joshua (Speaker B)"
+      data-section="4 · Exploratory Analysis (R)"
+      data-cues='["&quot;...strongly right-skewed... mean 12.18, median 9.05, max 200.39.&quot;","&quot;Experiment 2 Shapiro-Wilk &amp; Experiment 5 equal variance rejected.&quot;","&quot;Experiment 4 Welch t-test (13.12 vs 9.89)... cross-check non-parametric.&quot;"]'>
       <span class="eyebrow">Exploratory Statistical Analysis · RStudio</span>
       <h2>Delay is Heavy-Tailed &amp; Non-Normal.</h2>
       <div class="bento-grid cols-4">
-        <div class="bento-card compact">
+        <div class="bento-card compact" data-step="1">
           <span class="metric-label">Mean Delay</span>
           <div class="metric-val c-blue">12.18<span style="font-size:1rem; font-weight:500;"> min</span></div>
           <span class="metric-sub">Median 9.05 · SD 13.90</span>
         </div>
-        <div class="bento-card compact">
-          <span class="metric-label">Upper Tail</span>
+        <div class="bento-card compact spotlight-amber" data-step="1">
+          <span class="metric-label">Right-Skewed Tail</span>
           <div class="metric-val c-amber">200.4<span style="font-size:1rem; font-weight:500;"> max</span></div>
-          <span class="metric-sub">Skewness 4.22 · 99th = 71 min</span>
+          <span class="metric-sub">Skew 4.22 · 99th = 71 min</span>
         </div>
-        <div class="bento-card compact">
-          <span class="metric-label">Shapiro–Wilk</span>
+        <div class="bento-card compact spotlight-red" data-step="2">
+          <span class="metric-label">Exp 2 · Shapiro–Wilk</span>
           <div class="metric-val c-red">W = 0.651</div>
           <span class="metric-sub">p &lt; 2.2e-16 (log W = 0.985)</span>
         </div>
-        <div class="bento-card compact">
-          <span class="metric-label">Equal Variance</span>
+        <div class="bento-card compact spotlight-red" data-step="2">
+          <span class="metric-label">Exp 5 · Equal Variance</span>
           <div class="metric-val c-red">Rejected</div>
-          <span class="metric-sub">Bartlett &amp; Fligner–Killeen p &lt; 2.2e-16</span>
+          <span class="metric-sub">Bartlett &amp; Fligner–Killeen</span>
         </div>
 
-        <div class="bento-card span-4" style="grid-column: span 4;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-            <div>
+        <div class="bento-card" data-step="1" style="grid-column: span 4; padding:1.05rem 1.5rem;">
+          <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:1.5rem; align-items:center;">
+            <div data-step="3">
               <h3>Why These Diagnostics Matter</h3>
-              <p>A policy tuned to average delay fails during rare incidents (7.4% of trips exceed 30 min). Because
-                normality and homoscedasticity fail, we pair standard ANOVA with <strong>Welch's ANOVA</strong> and
-                rank-based <strong>Kruskal–Wallis / Wilcoxon</strong> tests.</p>
+              <p>Because normality and equal variance fail, we cross-check standard ANOVA with <strong>Welch's
+                  ANOVA</strong> and non-parametric <strong>Kruskal–Wallis / Wilcoxon</strong> tests so conclusions
+                never depend on one method.</p>
+              <span class="badge badge-blue" style="margin-top:0.5rem;">Exp 4 · Weekday 13.12 vs Weekend 9.89 min (p =
+                1.32e-7)</span>
             </div>
-            <span class="badge badge-teal"
-              style="background:rgba(100,210,255,0.14); color:var(--teal); border:1px solid rgba(100,210,255,0.3);">Weekday
-              13.12 vs Weekend 9.89 min (p = 1.32e-7)</span>
+            <!-- Animated Right-Skewed Curve draws on Step 1 -->
+            <svg viewBox="0 0 320 92" width="100%" aria-label="Right-skewed delay distribution">
+              <line x1="12" y1="74" x2="308" y2="74" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+              <path class="draw-path" d="M 16 74 C 34 74, 42 14, 62 14 C 86 14, 102 52, 148 64 C 195 72, 245 73, 304 73"
+                fill="none" stroke="#0A84FF" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="62" y1="16" x2="62" y2="74" stroke="#30D158" stroke-width="1.2" stroke-dasharray="3 2" />
+              <text x="62" y="86" fill="#30D158" font-size="9" font-family="monospace" text-anchor="middle">Med
+                9.1m</text>
+              <line x1="88" y1="30" x2="88" y2="74" stroke="#64D2FF" stroke-width="1.2" stroke-dasharray="3 2" />
+              <text x="118" y="86" fill="#64D2FF" font-size="9" font-family="monospace" text-anchor="middle">Mean
+                12.2m</text>
+              <text x="248" y="62" fill="#FF9F0A" font-size="9.5" font-family="monospace" text-anchor="middle">7.4% &gt;
+                30m → 200m</text>
+            </svg>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 8: EDA PART 2 ==================== -->
-    <section class="slide" data-title="EDA: Drivers of Delay" data-speaker="Speaker B"
-      data-section="4 · Exploratory Analysis (R)">
+    <section class="slide" data-title="EDA: Drivers of Delay" data-speaker="Joshua (Speaker B)"
+      data-section="4 · Exploratory Analysis (R)"
+      data-cues='["&quot;One-way ANOVA... 21.2% of variation... PM peak 21.74 min.&quot;","&quot;Experiment 8 Chi-square... weather &amp; operating period.&quot;","&quot;Experiment 9 Multiple Linear Regression... 38.9% variance.&quot;","&quot;Most important finding: pre-departure congestion (+1.53, ρ = 0.730).&quot;"]'>
       <div class="split-layout equal">
         <div class="text-col">
           <span class="eyebrow">R Experiments 3, 6, 7, 8 &amp; 9</span>
-          <h2>Time, Rain &amp; Lagged Congestion Drive Delay.</h2>
-          <div style="display:flex; flex-direction:column; gap:0.85rem; margin-top:1rem;">
-            <div class="bento-card compact">
-              <h3>Period Effect Confirmed Across All Tests</h3>
-              <p>One-way ANOVA (<span class="mono">F=121.1, η²=0.212</span>), Welch's ANOVA (<span
-                  class="mono">F=156.42</span>), and Kruskal–Wallis (<span class="mono">χ²=803.2</span>) all give <span
-                  class="mono">p &lt; 2.2e-16</span>. PM peak averages <strong>21.74 min</strong> vs. Early Morning
-                <strong>3.54 min</strong>.</p>
+          <h2>What Drives Traffic Delay?</h2>
+          <div style="display:flex; flex-direction:column; gap:0.8rem; margin-top:0.9rem;">
+            <div class="bento-card compact" data-step="1">
+              <h3>Time of Day: <span class="c-blue">21.2%</span> of Variation</h3>
+              <p>ANOVA (<span class="mono">F=121.1</span>), Welch's ANOVA (<span class="mono">F=156.4</span>), and
+                Kruskal–Wallis (<span class="mono">χ²=803.2</span>) all agree (<span class="mono">p &lt;
+                  2.2e-16</span>). PM peak averages <strong>21.74 min</strong>.</p>
             </div>
-            <div class="bento-card compact">
-              <h3>Confounding Check &amp; Correlation</h3>
-              <p>Chi-square (<span class="mono">χ²=36.57, p=1.38e-5</span>) flagged weather–period overlap, so
-                regression separates them. Lagged congestion correlates strongly with delay (<strong>Spearman ρ =
-                  0.730</strong>, Pearson r = 0.575).</p>
+            <div class="bento-card compact" data-step="2">
+              <h3>Exp 8 · Weather Confounding Check</h3>
+              <p>Chi-square (<span class="mono">χ²=36.57, p=1.38e-5</span>): rain fell in 28–29% of midday/PM slots vs.
+                17% early/late—motivating regression to isolate effects.</p>
+            </div>
+            <div class="bento-card compact" data-step="4"
+              style="border-color:rgba(191,90,242,0.5); background:rgba(191,90,242,0.09);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="c-purple">Lagged Congestion Signal</h3>
+                <span class="badge badge-purple">Spearman ρ = 0.730</span>
+              </div>
+              <p style="color:var(--text-primary);">Pearson r = 0.575 · Strongest pre-departure predictor (+1.53
+                min/unit).</p>
             </div>
           </div>
         </div>
 
-        <div class="visual-panel">
-          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.1rem;">
-            <span class="metric-label">Multiple Linear Regression Effects</span>
+        <div class="visual-panel" data-step="3">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1rem;">
+            <span class="metric-label">Exp 9 · Multiple Linear Regression</span>
             <span class="mono" style="font-size:0.78rem; color:var(--teal);">Adj. R² = 0.389 · F = 144.6</span>
           </div>
           <div class="bar-list">
             <div class="bar-row">
               <span class="bar-label">PM Peak</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:100%; background:var(--red);"></div>
+                <div class="bar-fill" style="--target-w:100%; background:var(--red);"></div>
               </div>
               <span class="bar-num c-red">+7.99 min</span>
             </div>
             <div class="bar-row">
               <span class="bar-label">Heavy Rain</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:99%; background:var(--amber);"></div>
+                <div class="bar-fill" style="--target-w:99%; background:var(--amber);"></div>
               </div>
               <span class="bar-num c-amber">+7.96 min</span>
             </div>
             <div class="bar-row">
               <span class="bar-label">AM Peak</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:45%; background:var(--accent);"></div>
+                <div class="bar-fill" style="--target-w:45%; background:var(--accent);"></div>
               </div>
               <span class="bar-num c-blue">+3.60 min</span>
             </div>
             <div class="bar-row">
               <span class="bar-label">Moderate Rain</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:23%; background:var(--amber); opacity:0.8;"></div>
+                <div class="bar-fill" style="--target-w:23%; background:var(--amber); opacity:0.8;"></div>
               </div>
               <span class="bar-num">+1.83 min</span>
             </div>
-            <div class="bar-row">
+            <div class="bar-row" id="lagBarRow">
               <span class="bar-label">Lagged Cong. (per u)</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:19%; background:var(--purple);"></div>
+                <div class="bar-fill" style="--target-w:20%; background:var(--purple);"></div>
               </div>
               <span class="bar-num c-purple">+1.53 min</span>
             </div>
             <div class="bar-row">
               <span class="bar-label">Weekend</span>
               <div class="bar-track">
-                <div class="bar-fill" style="width:25%; background:var(--green);"></div>
+                <div class="bar-fill" style="--target-w:25%; background:var(--green);"></div>
               </div>
               <span class="bar-num c-green">−1.97 min</span>
             </div>
           </div>
-          <p style="font-size:0.78rem; color:var(--text-tertiary); margin-top:1rem;">Baseline references: Early Morning,
-            Clear Weather, Weekday. Midday &amp; Late Evening were non-significant once other factors were controlled.
-          </p>
+          <p style="font-size:0.77rem; color:var(--text-tertiary); margin-top:0.85rem;">References: Early Morning, Clear
+            Weather, Weekday.</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 9: SYSTEM ARCHITECTURE ==================== -->
-    <section class="slide" data-title="Two-Stage Methodology" data-speaker="Speaker A" data-section="5 · Methodology">
+    <section class="slide" data-title="Two-Stage Methodology" data-speaker="Dean (Speaker A)"
+      data-section="5 · Methodology"
+      data-cues='["&quot;In Stage 1, we gather pre-departure information...&quot;","&quot;In Stage 2, we train and compare four models...&quot;","&quot;In Stage 3, terminal simulation using SimPy...&quot;","&quot;In Stage 4, paired comparisons across 30 seeds.&quot;"]'>
       <span class="eyebrow">System Architecture</span>
-      <h2>Forecast First. Simulate Paired Policies.</h2>
-      <p class="lead">Four delay models are benchmarked chronologically on Week 4, while SimPy evaluates FIFO against
-        Dynamic Headway Pacing across 30 paired seeds.</p>
+      <h2>Four-Stage Evaluation Pipeline.</h2>
+      <p class="lead">Every component uses strictly pre-departure inputs and evaluates FIFO vs. Pacing under identical
+        simulated conditions.</p>
       <div class="flow-row">
-        <div class="flow-step">
-          <span class="flow-num">01 · INPUTS</span>
+        <div class="flow-step" data-step="1">
+          <span class="flow-num">STAGE 01 · INPUTS</span>
           <h3>Pre-Departure State</h3>
-          <p>Hour, day of week, holiday/weekend, weather condition, and 15-min lagged congestion.</p>
+          <p>Hour, day of week, holiday/weekend, weather, and 15-min lagged congestion.</p>
         </div>
-        <div class="flow-step">
-          <span class="flow-num">02 · DELAY MODEL</span>
+        <div class="flow-step" data-step="2">
+          <span class="flow-num">STAGE 02 · FORECAST</span>
           <h3>4 Candidate Models</h3>
           <p><strong>A.</strong> Calendar avg<br><strong>B.</strong> Linear regression<br><strong>C.</strong> LightGBM
             (no lag)<br><strong>D.</strong> LightGBM + lag</p>
         </div>
-        <div class="flow-step">
-          <span class="flow-num">03 · SIMPY ENGINE</span>
+        <div class="flow-step" data-step="3">
+          <span class="flow-num">STAGE 03 · SIMPY</span>
           <h3>Terminal Dispatch</h3>
-          <p>1-min discrete-event steps comparing FIFO vs. Paced dispatch on identical arrivals &amp; traffic.</p>
+          <p>1-min discrete-event steps pitting FIFO directly against Dynamic Headway Pacing.</p>
         </div>
-        <div class="flow-step">
-          <span class="flow-num">04 · INFERENCE</span>
-          <h3>Paired Statistics</h3>
-          <p>Paired differences (Paced − FIFO) across 30 seeds via paired t-test, Wilcoxon &amp; Cohen's d<sub>z</sub>.
-          </p>
+        <div class="flow-step" data-step="4">
+          <span class="flow-num">STAGE 04 · PAIRED</span>
+          <h3>Statistical Tests</h3>
+          <p>30 identical seeds evaluated via paired t-test, Wilcoxon, 95% CIs &amp; Cohen's d<sub>z</sub>.</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 10: SIMULATION SETTINGS ==================== -->
-    <section class="slide" data-title="SimPy Simulation Setup" data-speaker="Speaker A" data-section="5 · Methodology">
+    <section class="slide" data-title="SimPy Simulation Setup" data-speaker="Dean (Speaker A)"
+      data-section="5 · Methodology"
+      data-cues='["&quot;Main configuration: 6 vehicles, 14 seats, 42 min, 6-min cap...&quot;","&quot;Clarification: forecast noise SD 8.6 min &amp; same 30 seeds...&quot;","&quot;Take a look at the amber callout: includes onboard holding time.&quot;"]'>
       <div class="split-layout equal">
         <div class="text-col">
           <span class="eyebrow">Discrete-Event Simulation</span>
           <h2>Controlled PM-Peak Testbed.</h2>
-          <p class="lead">Both policies run on the exact same 30 random seeds—eliminating sampling noise from the
-            comparison.</p>
-          <div class="bento-card compact" style="margin-top:1.25rem; border-color:rgba(255,159,10,0.35);">
-            <span class="badge badge-amber">Crucial Measurement Rule</span>
+          <p class="lead">One-minute steps across a 4-hour PM peak (after a 60-min warm-up) where bunching and
+            starvation peak.</p>
+          <div class="bento-card compact spotlight-amber" data-step="3"
+            style="margin-top:1.25rem; border-color:rgba(255,159,10,0.45); background:rgba(255,159,10,0.08);">
+            <span class="badge badge-amber">Honest Waiting Measurement</span>
             <p style="color:var(--text-primary); margin-top:0.25rem;"><strong>Seated hold time counts as passenger
-                waiting.</strong> Time spent inside a held vehicle is charged to onboard riders so holding costs are
-              never hidden.</p>
+                waiting.</strong> Excluding onboard wait would make pacing look artificially better.</p>
           </div>
         </div>
 
-        <div class="visual-panel">
+        <div class="visual-panel" data-step="1">
           <table class="apple-table">
             <thead>
               <tr>
@@ -1143,18 +1643,18 @@
                 <td class="mono">same</td>
               </tr>
               <tr>
-                <td>PM peak arrivals (NegBin)</td>
+                <td>PM arrivals (NegBin)</td>
                 <td class="mono">17.8 / 15m (VMR 4.19)</td>
                 <td class="mono">same</td>
               </tr>
-              <tr>
-                <td>Delay &amp; forecast stand-in</td>
-                <td class="mono">μ=21.6, err SD 8.6m</td>
+              <tr data-focus-step="2">
+                <td>Forecast stand-in</td>
+                <td class="mono c-teal">True + noise (SD 8.6m)</td>
                 <td class="mono">same</td>
               </tr>
-              <tr>
+              <tr data-focus-step="2">
                 <td>Replications</td>
-                <td class="mono">30 paired seeds</td>
+                <td class="mono c-teal">30 identical seeds (0–29)</td>
                 <td class="mono">same</td>
               </tr>
             </tbody>
@@ -1164,101 +1664,125 @@
     </section>
 
     <!-- ==================== SLIDE 11: PACING RULE ==================== -->
-    <section class="slide" data-title="The Dynamic Headway Pacing Rule" data-speaker="Speaker A"
-      data-section="5 · Methodology">
+    <section class="slide" data-title="The Dynamic Headway Pacing Rule" data-speaker="Dean (Speaker A)"
+      data-section="5 · Methodology"
+      data-cues='["&quot;The first equation calculates estimated round-trip cycle time...&quot;","&quot;The second equation determines our target headway...&quot;","&quot;And finally, the third equation determines actual release time.&quot;"]'>
       <span class="eyebrow">Dispatch Formulation</span>
-      <h2>How the Holding Rule Decides.</h2>
-      <p class="lead">Under FIFO, a full vehicle leaves immediately. Under Dynamic Headway Pacing, it waits only if the
-        previous departure was more recent than the capped target headway.</p>
+      <h2>Three Equations Behind Pacing.</h2>
+      <p class="lead">The rule only introduces a holding period when the previous vehicle departed too recently.</p>
       <div class="eq-stack">
-        <div class="eq-card">
+        <div class="eq-card" data-step="1">
           <div class="eq-formula"><span class="c-teal">τ̂(t)</span> = baseline + predicted_delay(t)</div>
-          <div class="eq-desc">Estimated round-trip cycle time at departure time <em>t</em></div>
+          <div class="eq-desc">1 · Estimated round-trip cycle time (42m + forecast delay)</div>
         </div>
-        <div class="eq-card">
+        <div class="eq-card" data-step="2">
           <div class="eq-formula"><span class="c-blue">H_target(t)</span> = clip( τ̂(t) / N , H_min , H_max )</div>
-          <div class="eq-desc">Even fleet spacing, bounded between 0 and 6 min</div>
+          <div class="eq-desc">2 · Even fleet spacing, capped at 6 min (or 10 min)</div>
         </div>
-        <div class="eq-card" style="border-color:rgba(10,132,255,0.4);">
+        <div class="eq-card spotlight-green" data-step="3" style="border-color:rgba(48,209,88,0.4);">
           <div class="eq-formula"><span class="c-green">release_time</span> = max( t , t_last + H_target(t) )</div>
-          <div class="eq-desc">Hold until target gap elapses—or release at once if already past</div>
+          <div class="eq-desc">3 · Release at once if spacing already met; else hold until target</div>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 12: WORKED EXAMPLE ==================== -->
-    <section class="slide" data-title="Worked Example of a Hold Decision" data-speaker="Speaker A"
-      data-section="5 · Methodology">
+    <section class="slide" data-title="Worked Example of a Hold Decision" data-speaker="Dean (Speaker A)"
+      data-section="5 · Methodology"
+      data-cues='["&quot;...van fills at minute 125... 64 ÷ 6 = 10.7 → capped at 6.&quot;","&quot;Case 1: previous van left at 121 → held 2 minutes until 127.&quot;","&quot;Case 2: previous van left at 110 → departs immediately at 125.&quot;"]'>
       <span class="eyebrow">Concrete Walkthrough</span>
       <h2>One Hold Decision on a Timeline.</h2>
-      <p class="lead">Vehicle fills at <strong>minute 125</strong>. Baseline (42m) + forecast delay (22m) = 64m cycle →
-        uncapped gap 64÷6 = 10.7m → <strong>capped at 6 min</strong>.</p>
-      <div class="visual-panel" style="max-width:1020px; margin-top:1.5rem;">
-        <svg viewBox="0 0 860 220" width="100%" aria-label="Worked hold example timeline">
-          <!-- Case 1 -->
-          <text x="20" y="26" fill="#FF9F0A" font-size="13" font-weight="600">CASE 1 — RECENT PREVIOUS DEPARTURE (t_last
-            = 121)</text>
-          <line x1="40" y1="68" x2="820" y2="68" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
-          <!-- Ticks -->
-          <circle cx="300" cy="68" r="6" fill="#86868B" />
-          <text x="300" y="92" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">121
-            (t_last)</text>
-          <circle cx="520" cy="68" r="7" fill="#0A84FF" />
-          <text x="520" y="92" fill="#F5F5F7" font-size="12" font-family="monospace" text-anchor="middle">125
-            (Full)</text>
-          <circle cx="630" cy="68" r="7" fill="#FF9F0A" />
-          <text x="630" y="92" fill="#FF9F0A" font-size="12" font-family="monospace" text-anchor="middle">127
-            (Release)</text>
-          <!-- Hold bar -->
-          <rect x="520" y="54" width="110" height="8" rx="4" fill="#FF9F0A" />
-          <text x="575" y="46" fill="#FF9F0A" font-size="12" font-weight="600" text-anchor="middle">Held 2 min</text>
-          <text x="745" y="72" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">max(125,
-            121+6)</text>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center; margin-top:0.4rem;" data-step="1">
+        <span class="badge badge-blue">Full at Min 125</span>
+        <span class="badge badge-neutral">42m + 22m = 64m Cycle</span>
+        <span class="badge badge-neutral">64 ÷ 6 = 10.7m</span>
+        <span class="badge badge-amber">Capped at 6 min</span>
+      </div>
+      <div class="visual-panel" style="max-width:1020px; margin-top:1.25rem;">
+        <svg viewBox="0 0 860 220" width="100%" aria-label="Narration-synced worked hold timeline">
+          <!-- Case 1 (Step 2) -->
+          <g data-step="2">
+            <text x="20" y="26" fill="#FF9F0A" font-size="13" font-weight="600">CASE 1 — RECENT PREVIOUS DEPARTURE
+              (t_last = 121)</text>
+            <line x1="40" y1="68" x2="820" y2="68" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+            <circle cx="300" cy="68" r="6" fill="#86868B" />
+            <text x="300" y="92" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">121
+              (t_last)</text>
+            <circle cx="520" cy="68" r="7" fill="#0A84FF" />
+            <text x="520" y="92" fill="#F5F5F7" font-size="12" font-family="monospace" text-anchor="middle">125
+              (Full)</text>
+            <circle cx="630" cy="68" r="7" fill="#FF9F0A" />
+            <text x="630" y="92" fill="#FF9F0A" font-size="12" font-family="monospace" text-anchor="middle">127
+              (Release)</text>
+            <rect class="hold-bar-rect" x="520" y="54" width="110" height="8" rx="4" fill="#FF9F0A" />
+            <text x="575" y="45" fill="#FF9F0A" font-size="12.5" font-weight="700" text-anchor="middle">Held 2
+              min</text>
+            <text x="745" y="72" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">max(125,
+              121+6)</text>
+          </g>
 
           <line x1="20" y1="118" x2="840" y2="118" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
 
-          <!-- Case 2 -->
-          <text x="20" y="148" fill="#30D158" font-size="13" font-weight="600">CASE 2 — EARLIER PREVIOUS DEPARTURE
-            (t_last = 110)</text>
-          <line x1="40" y1="186" x2="820" y2="186" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
-          <circle cx="120" cy="186" r="6" fill="#86868B" />
-          <text x="120" y="210" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">110
-            (t_last)</text>
-          <circle cx="285" cy="186" r="5" fill="#6E6E73" />
-          <text x="285" y="210" fill="#6E6E73" font-size="12" font-family="monospace" text-anchor="middle">116
-            (110+6)</text>
-          <circle cx="520" cy="186" r="7" fill="#30D158" />
-          <text x="520" y="210" fill="#30D158" font-size="12" font-family="monospace" text-anchor="middle">125 (Depart
-            At Once)</text>
-          <text x="745" y="190" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">max(125,
-            110+6)</text>
+          <!-- Case 2 (Step 3) -->
+          <g data-step="3">
+            <text x="20" y="148" fill="#30D158" font-size="13" font-weight="600">CASE 2 — EARLIER PREVIOUS DEPARTURE
+              (t_last = 110)</text>
+            <line x1="40" y1="186" x2="820" y2="186" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+            <circle cx="120" cy="186" r="6" fill="#86868B" />
+            <text x="120" y="210" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">110
+              (t_last)</text>
+            <circle cx="285" cy="186" r="5" fill="#6E6E73" />
+            <text x="285" y="210" fill="#6E6E73" font-size="12" font-family="monospace" text-anchor="middle">116
+              (110+6)</text>
+            <circle cx="520" cy="186" r="8" fill="#30D158" />
+            <text x="520" y="210" fill="#30D158" font-size="12.5" font-family="monospace" font-weight="700"
+              text-anchor="middle">125 (Depart At Once)</text>
+            <text x="745" y="190" fill="#86868B" font-size="12" font-family="monospace" text-anchor="middle">max(125,
+              110+6)</text>
+          </g>
         </svg>
       </div>
     </section>
 
     <!-- ==================== SLIDE 13: DELAY MODEL RESULTS ==================== -->
-    <section class="slide" data-title="Results: Delay Forecasting (H1)" data-speaker="Speaker B"
-      data-section="6 · Results">
+    <section class="slide" data-title="Results: Delay Forecasting (H1)" data-speaker="Joshua (Speaker B)"
+      data-section="6 · Results"
+      data-cues='["&quot;Models A (8.20), B (7.13), C (8.17 without lag)...&quot;","&quot;Model D (6.67 MAE, 19% reduction) — Hypothesis 1 is supported.&quot;","&quot;pre_departure_congestion_lag dominated with 1,664 splits.&quot;"]'>
       <div class="split-layout equal">
         <div class="text-col">
-          <span class="eyebrow">RQ1 / H1 — Supported</span>
+          <span class="eyebrow">RQ1 · Delay Forecasting</span>
           <h2>Lagged Congestion Powers the Forecast.</h2>
-          <p class="lead">On held-out Week 4, LightGBM with lagged congestion achieved the lowest error—<strong>19%
-              below</strong> calendar average and <strong>6% below</strong> linear regression.</p>
-          <div class="bento-card compact" style="margin-top:1.25rem;">
-            <span class="metric-label">Tree Split Dominance</span>
-            <div style="display:flex; justify-content:space-between; margin-top:0.35rem; font-size:0.9rem;">
-              <span>Lagged Congestion</span><strong class="mono c-purple">1,664 splits</strong>
+          <p class="lead">Using an advanced algorithm alone isn't enough—Model C (no lag) matched the calendar average.
+          </p>
+          <div style="margin-top:0.85rem;">
+            <span class="badge badge-green term-pop" data-step="2"
+              style="font-size:0.82rem; padding:0.32rem 0.85rem;">H1 SUPPORTED · −19% MAE vs. Calendar Avg</span>
+          </div>
+          <div class="bento-card compact" data-step="3" style="margin-top:1.1rem; border-color:rgba(191,90,242,0.4);">
+            <span class="metric-label">LightGBM Feature Split Counts</span>
+            <div style="display:flex; flex-direction:column; gap:0.45rem; margin-top:0.35rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem;">
+                <span style="width:110px;">Lagged Cong.</span>
+                <div class="bar-track" style="flex:1;">
+                  <div class="bar-fill" style="--target-w:100%; background:var(--purple);"></div>
+                </div>
+                <span class="mono c-purple" style="width:46px;">1,664</span>
+              </div>
+              <div
+                style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-secondary);">
+                <span style="width:110px;">Hour / Day / Rain</span>
+                <div class="bar-track" style="flex:1;">
+                  <div class="bar-fill" style="--target-w:27%; background:var(--accent);"></div>
+                </div>
+                <span class="mono" style="width:46px;">453</span>
+              </div>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.86rem; color:var(--text-secondary);">
-              <span>Departure Hour / Day / Weather</span><span class="mono">453 / 339 / 143</span>
-            </div>
-            <p style="font-size:0.8rem; margin-top:0.4rem;">Without lag (Model C: 8.17 MAE), boosting is no better than
-              calendar average. RMSE ≈ 2× MAE because rare incidents are missed.</p>
+            <p style="font-size:0.8rem; margin-top:0.35rem;">RMSE ≈ 2× MAE because rare extreme delays create larger
+              errors.</p>
           </div>
         </div>
 
-        <div class="visual-panel">
+        <div class="visual-panel" data-step="1">
           <span class="metric-label" style="display:block; margin-bottom:1rem;">Week 4 Held-Out Error (Minutes · Lower
             is Better)</span>
           <table class="apple-table">
@@ -1289,7 +1813,7 @@
                 <td class="mono">14.69</td>
                 <td class="mono" style="color:var(--text-secondary);">−0.4%</td>
               </tr>
-              <tr class="highlight-row">
+              <tr data-step="2" data-focus-step="2" data-focus-style="green">
                 <td><strong>D. LightGBM + lag</strong></td>
                 <td class="mono c-green"><strong>6.67</strong></td>
                 <td class="mono c-green"><strong>12.69</strong></td>
@@ -1302,47 +1826,52 @@
     </section>
 
     <!-- ==================== SLIDE 14: MAIN SIMULATION RESULTS ==================== -->
-    <section class="slide" data-title="Results: FIFO vs. Pacing (Main)" data-speaker="Speaker B"
-      data-section="6 · Results">
+    <section class="slide" data-title="Results: FIFO vs. Pacing (Main)" data-speaker="Joshua (Speaker B)"
+      data-section="6 · Results"
+      data-cues='["&quot;Mean Wait increased +0.56 min — H2 was NOT supported.&quot;","&quot;Headway SD dropped −0.39 min — H4 WAS supported.&quot;","&quot;Fleet Starvation dropped −3.67 min (p = 0.051 vs 0.035).&quot;","&quot;Queue lengths unchanged (+0.07 pax) &amp; paired tests agree.&quot;"]'>
       <span class="eyebrow">Main Setting · 6 Vehicles, 6-Min Cap, 30 Paired Seeds</span>
       <h2>Steadier Departures. Longer Average Wait.</h2>
       <div class="bento-grid cols-4" style="margin-top:1.1rem;">
-        <div class="bento-card compact" style="border-color:rgba(255,69,58,0.35);">
-          <span class="metric-label">Mean Wait (H2)</span>
+        <div class="bento-card compact spotlight-red" data-step="1" style="border-color:rgba(255,69,58,0.4);">
+          <span class="badge badge-red">H2 · Not Supported</span>
+          <span class="metric-label" style="margin-top:0.2rem;">Mean Wait</span>
           <div class="metric-val c-red">+0.56<span style="font-size:1rem;"> min</span></div>
           <span class="metric-sub">12.14 → 12.70 min<br><span class="mono">p = 0.011 · d_z = 0.50</span></span>
         </div>
-        <div class="bento-card compact" style="border-color:rgba(48,209,88,0.35);">
-          <span class="metric-label">Headway SD (H4)</span>
+        <div class="bento-card compact spotlight-green" data-step="2" style="border-color:rgba(48,209,88,0.4);">
+          <span class="badge badge-green">H4 · Supported</span>
+          <span class="metric-label" style="margin-top:0.2rem;">Headway SD</span>
           <div class="metric-val c-green">−0.39<span style="font-size:1rem;"> min</span></div>
           <span class="metric-sub">6.83 → 6.44 min<br><span class="mono">p = 0.002 · d_z = −0.61</span></span>
         </div>
-        <div class="bento-card compact" style="border-color:rgba(255,159,10,0.35);">
-          <span class="metric-label">Starvation (H3)</span>
+        <div class="bento-card compact spotlight-amber" data-step="3" style="border-color:rgba(255,159,10,0.4);">
+          <span class="badge badge-amber">H3 · Borderline</span>
+          <span class="metric-label" style="margin-top:0.2rem;">Fleet Starvation</span>
           <div class="metric-val c-amber">−3.67<span style="font-size:1rem;"> min</span></div>
           <span class="metric-sub">95.90 → 92.23 min<br><span class="mono">p = 0.051 (t) / 0.035 (W)</span></span>
         </div>
-        <div class="bento-card compact">
-          <span class="metric-label">Max Queue</span>
+        <div class="bento-card compact" data-step="4">
+          <span class="badge badge-neutral">Platform Queue</span>
+          <span class="metric-label" style="margin-top:0.2rem;">Max Queue</span>
           <div class="metric-val">+0.07<span style="font-size:1rem;"> pax</span></div>
           <span class="metric-sub">45.10 → 45.17 pax<br><span class="mono">p = 0.33 (unchanged)</span></span>
         </div>
       </div>
 
-      <div class="visual-panel" style="max-width:1120px; margin-top:1.1rem; padding:1rem 1.5rem;">
+      <div class="visual-panel" data-step="4" style="max-width:1120px; margin-top:1.1rem; padding:0.95rem 1.45rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-          <p style="font-size:0.9rem; color:var(--text-secondary);"><strong
-              style="color:var(--text-primary);">Robustness Check (R Experiment 10):</strong> Paired <em>t</em>-test and
-            paired Wilcoxon signed-rank test agree in direction on every metric. The core finding does not depend on one
-            statistical test.</p>
+          <p style="font-size:0.89rem; color:var(--text-secondary);"><strong
+              style="color:var(--text-primary);">Takeaway:</strong> More regular departures did not translate into
+            shorter average passenger waits. Paired <em>t</em>-test &amp; Wilcoxon agreed in direction everywhere.</p>
           <span class="badge badge-neutral">95th-pct Queue: +0.27 pax (p = 0.030)</span>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 15: SENSITIVITY & SCORECARD ==================== -->
-    <section class="slide" data-title="Sensitivity Analysis & Scorecard" data-speaker="Speaker B"
-      data-section="6 · Results">
+    <section class="slide" data-title="Sensitivity Analysis & Scorecard" data-speaker="Joshua (Speaker B)"
+      data-section="6 · Results"
+      data-cues='["&quot;Second row — 10-minute cap: starvation −16.73m, wait +3.16m.&quot;","&quot;5 vehicles (164m starvation) vs 8 vehicles (27m starvation)...&quot;","&quot;Hypothesis scorecard: H1 ✓, H2 ✕, H3 Mixed, H4 ✓.&quot;"]'>
       <span class="eyebrow">RQ4 · Sensitivity Across Cap &amp; Fleet Size</span>
       <h2>Longer Caps Amplify Both Sides of the Trade-Off.</h2>
       <div class="visual-panel" style="max-width:1120px; margin-top:0.8rem;">
@@ -1358,7 +1887,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="highlight-row">
+            <tr>
               <td><strong>6 veh, 6-min cap (Main)</strong></td>
               <td class="mono">12.14 m</td>
               <td class="mono c-red">+0.56 (0.14, 0.98)</td>
@@ -1366,27 +1895,27 @@
               <td class="mono c-amber">−3.67 (−7.35, 0.01)</td>
               <td class="mono c-green">−0.39 m</td>
             </tr>
-            <tr>
+            <tr data-focus-step="1" data-focus-style="amber">
               <td><strong>6 veh, 10-min cap</strong></td>
               <td class="mono">12.14 m</td>
-              <td class="mono c-red">+3.16 (2.01, 4.30)</td>
+              <td class="mono c-red"><strong>+3.16 (2.01, 4.30)</strong></td>
               <td class="mono">95.90 m</td>
-              <td class="mono c-green">−16.73 (−25.97, −7.49)</td>
-              <td class="mono c-green">−1.82 m</td>
+              <td class="mono c-green"><strong>−16.73 (−25.97, −7.49)</strong></td>
+              <td class="mono c-green"><strong>−1.82 m</strong></td>
             </tr>
-            <tr>
+            <tr data-focus-step="2">
               <td><strong>5 veh, 6-min cap</strong></td>
               <td class="mono">20.55 m</td>
               <td class="mono c-red">+0.91 (0.44, 1.38)</td>
-              <td class="mono">164.13 m</td>
+              <td class="mono c-red"><strong>164.13 m</strong></td>
               <td class="mono c-green">−5.13 (−7.73, −2.53)</td>
               <td class="mono c-green">−0.69 m</td>
             </tr>
-            <tr>
+            <tr data-focus-step="2">
               <td><strong>8 veh, 6-min cap</strong></td>
               <td class="mono">7.18 m</td>
               <td class="mono c-red">+0.24 (0.03, 0.46)</td>
-              <td class="mono">27.13 m</td>
+              <td class="mono c-green"><strong>27.13 m</strong></td>
               <td class="mono" style="color:var(--text-secondary);">−2.07 (−4.61, 0.47)</td>
               <td class="mono c-green">−0.18 m</td>
             </tr>
@@ -1394,8 +1923,8 @@
         </table>
       </div>
 
-      <div style="display:flex; gap:0.85rem; margin-top:1.15rem; flex-wrap:wrap; justify-content:center;">
-        <span class="badge badge-green">H1 Forecast Beats Baselines · Supported</span>
+      <div style="display:flex; gap:0.8rem; margin-top:1.15rem; flex-wrap:wrap; justify-content:center;" data-step="3">
+        <span class="badge badge-green">H1 Delay Forecast · Supported</span>
         <span class="badge badge-red">H2 Lower Mean Wait · Not Supported</span>
         <span class="badge badge-amber">H3 Lower Starvation · Mixed</span>
         <span class="badge badge-green">H4 Lower Headway SD · Supported</span>
@@ -1403,99 +1932,99 @@
     </section>
 
     <!-- ==================== SLIDE 16: DISCUSSION ==================== -->
-    <section class="slide" data-title="Discussion: Why Waiting Rose" data-speaker="Speaker A"
-      data-section="7 · Discussion">
+    <section class="slide" data-title="Discussion: Why Waiting Rose" data-speaker="Dean (Speaker A)"
+      data-section="7 · Discussion"
+      data-cues='["&quot;First, passengers already inside a full vehicle (14 riders)...&quot;","&quot;Second, our 6-min cap limits the strategy (10.6m vs 6m)...&quot;","&quot;Third, fleet size has a much greater impact (137m vs 3–17m).&quot;"]'>
       <span class="eyebrow">Interpreting the Mechanism</span>
-      <h2>Why Pacing Did Not Pay for Itself in Wait Time.</h2>
+      <h2>Why Did Passenger Waiting Rise?</h2>
       <div class="bento-grid">
-        <div class="bento-card">
+        <div class="bento-card spotlight-red" data-step="1">
           <span class="metric-label c-red">01 · Immediate Cost</span>
-          <h3>Onboard Riders Pay First</h3>
-          <p>A held vehicle is already full (14 passengers). Holding charges wait time immediately, and prevented
-            starvation only partially offsets it.</p>
+          <h3>14 Onboard Riders Pay First</h3>
+          <p>Every minute held is charged to all 14 seated passengers. Prevented starvation only paid back part of that
+            immediate wait cost.</p>
         </div>
-        <div class="bento-card">
+        <div class="bento-card spotlight-amber" data-step="2">
           <span class="metric-label c-amber">02 · Binding Cap</span>
-          <h3>6 Minutes Often Overrides</h3>
-          <p>At PM-peak mean delay (21.6m), uncapped spacing is <span class="mono">(42+21.6)/6 = 10.6 min</span>—well
-            above the 6-min cap, limiting how much pacing can act.</p>
+          <h3>6 Minutes Overrides Forecast</h3>
+          <p>PM-peak uncapped target is <span class="mono">(42+21.6)/6 = 10.6 min</span>—far above the 6-min cap,
+            restricting what pacing can actually do.</p>
         </div>
-        <div class="bento-card">
-          <span class="metric-label c-blue">03 · Fleet Adequacy</span>
+        <div class="bento-card" data-step="3">
+          <span class="metric-label c-blue">03 · Fleet Capacity</span>
           <h3>Fleet Size Dominates</h3>
-          <p>With 5 vehicles, FIFO starvation is 164m and pacing saves just 5m. With 8 vehicles, starvation is already
-            27m. Fix fleet size before holding.</p>
+          <p>Moving 5 → 8 vehicles cut FIFO starvation by <strong>137 min</strong> (164 → 27m), vs. just <strong>3–17
+              min</strong> from holding. Fix fleet size first.</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 17: LIMITATIONS & FUTURE WORK ==================== -->
-    <section class="slide" data-title="Limitations & Future Work" data-speaker="Speaker A"
-      data-section="7 · Discussion">
+    <section class="slide" data-title="Limitations & Future Work" data-speaker="Dean (Speaker A)"
+      data-section="7 · Discussion"
+      data-cues='["&quot;We have identified four main limitations...&quot;","&quot;Clear direction for future work — including queue-aware rules.&quot;"]'>
       <span class="eyebrow">Validity &amp; Next Steps</span>
       <h2>Honest Boundaries &amp; Path to Field Pilot.</h2>
       <div class="bento-grid cols-2">
-        <div class="bento-card">
-          <span class="badge badge-amber">Key Limitations</span>
+        <div class="bento-card spotlight-amber" data-step="1">
+          <span class="badge badge-amber">Four Key Limitations</span>
           <h3>What This Study Leaves Out</h3>
           <ul>
-            <li><strong>Synthetic corridor data:</strong> Illustrates policy mechanics, not live route effect sizes.
+            <li><strong>1. External validity:</strong> Synthetic data &amp; single 4-hour peak window.</li>
+            <li><strong>2. No road-bunching slowdown:</strong> Closely spaced vans share identical travel times in
+              SimPy.</li>
+            <li><strong>3. Forecast stand-in:</strong> True delay + noise (SD 8.6m) rather than live LightGBM.</li>
+            <li><strong>4. Queue-blind rule:</strong> Holds full vans even when 40 passengers wait; unadjusted p-values.
             </li>
-            <li><strong>No road-bunching slowdown:</strong> Removes one physical mechanism by which pacing can shorten
-              cycle times.</li>
-            <li><strong>Noisy-delay stand-in:</strong> SimPy used true delay + noise (SD 8.6m) rather than live LightGBM
-              outputs.</li>
-            <li><strong>Queue-blind rule &amp; single peak:</strong> Holds full vehicles even when platform queues are
-              long; unadjusted p-values.</li>
           </ul>
         </div>
 
-        <div class="bento-card" style="border-color:rgba(10,132,255,0.35);">
+        <div class="bento-card" data-step="2" style="border-color:rgba(10,132,255,0.45);">
           <span class="badge badge-blue">Future Work</span>
           <h3>Concrete Next Engineering Steps</h3>
           <ul>
-            <li><strong>Collect real telemetry &amp; tallies:</strong> Query routing APIs every 15 min + field passenger
-              counts.</li>
-            <li><strong>Model bunching slowdown:</strong> Penalize closely spaced departures so cycle-time gains can
-              emerge.</li>
-            <li><strong>Plug LightGBM into SimPy:</strong> Run end-to-end closed-loop forecasts and sweep the hold cap
-              continuously.</li>
-            <li><strong>Queue-aware hold rules:</strong> Suppress or shorten holds whenever platform queue length
-              exceeds a threshold.</li>
+            <li><strong>1. Real telemetry &amp; counts:</strong> Live routing APIs + actual terminal tallies.</li>
+            <li><strong>2. Bunching slowdown physics:</strong> Test if cycle-time savings tip the wait-time balance.
+            </li>
+            <li><strong>3. Direct LightGBM integration:</strong> Closed-loop forecasts &amp; continuous cap sweep.</li>
+            <li><strong class="c-teal">4. Queue-Aware Holding Rules:</strong> Automatically shorten or waive holds when
+              platform queues cross a threshold.</li>
           </ul>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 18: CONCLUSION ==================== -->
-    <section class="slide" data-title="Conclusion & Practical Takeaway" data-speaker="Speaker B"
-      data-section="8 · Conclusion">
-      <span class="eyebrow">Why It Matters</span>
+    <section class="slide" data-title="Conclusion & Practical Takeaway" data-speaker="Joshua (Speaker B)"
+      data-section="8 · Conclusion"
+      data-cues='["&quot;Under our 6-min &amp; 10-min limits...&quot;","&quot;First, operators need to identify their service priorities.&quot;","&quot;Second, fleet adequacy should be evaluated first.&quot;","&quot;Third, live traffic and queue-aware dispatch rules.&quot;"]'>
+      <span class="eyebrow">Central Lesson</span>
       <h1>Holding is a trade, not a free fix.</h1>
-      <p class="lead">Dynamic Headway Pacing buys steadier departures—and at larger caps, less fleet starvation—at the
-        direct price of longer average passenger waits.</p>
-      <div class="bento-grid" style="margin-top:1.75rem;">
-        <div class="bento-card compact">
-          <h3>1. Decide Priorities</h3>
-          <p>Choose between minimizing average wait vs. avoiding long empty-bay droughts.</p>
+      <p class="lead" data-step="1">Dynamic Headway Pacing buys steadier departures—and at larger caps, less
+        starvation—at the direct price of longer average passenger waits.</p>
+      <div class="bento-grid" style="margin-top:1.65rem;">
+        <div class="bento-card compact" data-step="2">
+          <h3>1. Define Service Priorities</h3>
+          <p>Decide between minimizing average wait vs. avoiding long empty-bay droughts.</p>
         </div>
-        <div class="bento-card compact">
-          <h3>2. Check Fleet Size First</h3>
-          <p>Adding capacity resolves starvation far more effectively than terminal holding.</p>
+        <div class="bento-card compact" data-step="3">
+          <h3>2. Audit Fleet Adequacy First</h3>
+          <p>Adding vehicles resolves fleet starvation far more powerfully than holding full vans.</p>
         </div>
-        <div class="bento-card compact">
-          <h3>3. Validate on Real Data</h3>
-          <p>Next step is live telemetry, bunching physics, and queue-aware dispatch rules.</p>
+        <div class="bento-card compact" data-step="4">
+          <h3>3. Pilot Queue-Aware Rules</h3>
+          <p>Validate with live traffic telemetry, bunching physics, and queue-sensitive holds.</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== SLIDE 19: Q&A ==================== -->
-    <section class="slide" data-title="Thank You & Q&A" data-speaker="Both Presenters" data-section="Q&A">
+    <section class="slide" data-title="Thank You & Q&A" data-speaker="Both Presenters" data-section="Q&A"
+      data-cues='["&quot;All of our code is fully reproducible (Appendix A)...&quot;"]'>
       <span class="eyebrow">Group 12 · Open for Questions</span>
       <h1>Thank You.</h1>
       <p class="lead">Dean James G. Salvacion &amp; Joshua C. De Mesa</p>
-      <div class="author-strip" style="margin-top:2rem;">
+      <div class="author-strip" data-step="1" style="margin-top:2rem;">
         <span class="author-chip mono" style="font-size:0.8rem; color:var(--text-secondary);">generate_data.py</span>
         <span class="author-chip mono" style="font-size:0.8rem; color:var(--text-secondary);">train_model.py</span>
         <span class="author-chip mono" style="font-size:0.8rem; color:var(--text-secondary);">terminal_sim.py</span>
@@ -1519,12 +2048,14 @@
     <div class="overview-grid" id="overviewGrid"></div>
   </div>
 
-  <!-- Minimal Floating HUD -->
+  <!-- Minimal Floating HUD with Step Dots & Cue Toggle -->
   <nav class="hud-controls" aria-label="Slide Navigation">
-    <button class="hud-btn" id="prevBtn" aria-label="Previous Slide">←</button>
+    <button class="hud-btn" id="prevBtn" title="Previous Beat / Slide (←)">←</button>
     <span class="hud-counter" id="counter">1 / 19</span>
-    <button class="hud-btn" id="nextBtn" aria-label="Next Slide">→</button>
+    <div class="step-dots" id="stepDots" title="Narration Beats on Current Slide"></div>
+    <button class="hud-btn" id="nextBtn" title="Next Beat / Slide (→ or Space)">→</button>
     <span class="hud-divider"></span>
+    <button class="hud-btn" id="cueBtn" title="Toggle Presenter Click Cues (C)">Cues</button>
     <button class="hud-btn" id="overviewBtn" title="Slide Overview (O)">Grid</button>
     <button class="hud-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
   </nav>
@@ -1532,13 +2063,87 @@
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
     const counter = document.getElementById('counter');
+    const stepDotsEl = document.getElementById('stepDots');
     const progress = document.getElementById('progress');
     const sectionLabel = document.getElementById('sectionLabel');
     const speakerLabel = document.getElementById('speakerLabel');
     const speakerDot = document.getElementById('speakerDot');
+    const cueBar = document.getElementById('cueBar');
+    const cueBtn = document.getElementById('cueBtn');
     const overview = document.getElementById('overview');
     const overviewGrid = document.getElementById('overviewGrid');
+    const lagBarRow = document.getElementById('lagBarRow');
+
     let current = 0;
+    let currentStep = 0;
+    let showCues = false;
+
+    function getMaxStep(slide) {
+      let max = 0;
+      slide.querySelectorAll('[data-step]').forEach(el => {
+        const s = parseInt(el.dataset.step, 10) || 0;
+        if (s > max) max = s;
+      });
+      slide.querySelectorAll('[data-focus-step]').forEach(el => {
+        const s = parseInt(el.dataset.focusStep, 10) || 0;
+        if (s > max) max = s;
+      });
+      return max;
+    }
+
+    function applySteps(slide, step) {
+      // Reveal & spotlight elements matching current beat
+      slide.querySelectorAll('[data-step]').forEach(el => {
+        const s = parseInt(el.dataset.step, 10) || 0;
+        el.classList.toggle('revealed', s <= step);
+        el.classList.toggle('spotlight-now', s === step && step > 0 && el.classList.contains('bento-card') || (s === step && step > 0 && el.classList.contains('eq-card')) || (s === step && step > 0 && el.classList.contains('flow-step')));
+      });
+
+      // Row-focus highlights (Slides 10, 13, 15)
+      slide.querySelectorAll('tr[data-focus-step]').forEach(tr => {
+        const fs = parseInt(tr.dataset.focusStep, 10) || 0;
+        const style = tr.dataset.focusStyle || 'blue';
+        tr.classList.remove('row-focused', 'row-focused-amber', 'row-focused-green');
+        if (step === fs) {
+          if (style === 'amber') tr.classList.add('row-focused-amber');
+          else if (style === 'green') tr.classList.add('row-focused-green');
+          else tr.classList.add('row-focused');
+        }
+      });
+
+      // Special Slide 8 beat 4: spotlight lagged congestion bar row
+      if (lagBarRow) {
+        const isSlide8 = slide === slides[7];
+        lagBarRow.classList.toggle('row-glow-purple', isSlide8 && step === 4);
+      }
+    }
+
+    function updateCueBar(slide, step, maxStep) {
+      if (!showCues) {
+        cueBar.classList.remove('visible');
+        return;
+      }
+      let cues = [];
+      try { cues = JSON.parse(slide.dataset.cues || '[]'); } catch { cues = []; }
+      cueBar.classList.add('visible');
+      if (step < maxStep && cues[step]) {
+        cueBar.innerHTML = `<strong>Next Click (${step + 1}/${maxStep}):</strong> ${cues[step]}`;
+      } else {
+        cueBar.innerHTML = `<strong>Next Click:</strong> Advance to Slide ${current + 2 <= slides.length ? current + 2 : 1}`;
+      }
+    }
+
+    function renderStepDots(maxStep, step) {
+      stepDotsEl.innerHTML = '';
+      if (maxStep === 0) return;
+      for (let i = 1; i <= maxStep; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'step-dot';
+        if (i < step) dot.classList.add('done');
+        else if (i === step) dot.classList.add('current-dot');
+        stepDotsEl.appendChild(dot);
+      }
+    }
 
     function buildOverview() {
       overviewGrid.innerHTML = '';
@@ -1551,39 +2156,70 @@
           <div class="ov-speaker">${slide.dataset.speaker || ''}</div>
         `;
         btn.addEventListener('click', () => {
-          current = i;
-          updateDeck(current);
+          goToSlide(i, true);
           overview.classList.remove('open');
         });
         overviewGrid.appendChild(btn);
       });
     }
 
-    function updateDeck(index) {
+    function goToSlide(index, revealAll = false) {
+      current = index;
+      const activeSlide = slides[current];
+      const maxStep = getMaxStep(activeSlide);
+      currentStep = revealAll ? maxStep : 0;
+
       slides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === index);
+        slide.classList.toggle('active', i === current);
+        applySteps(slide, i === current ? currentStep : 0);
       });
-      const activeSlide = slides[index];
-      counter.textContent = `${index + 1} / ${slides.length}`;
-      progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      renderStepDots(maxStep, currentStep);
+      updateCueBar(activeSlide, currentStep, maxStep);
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
       sectionLabel.textContent = `Dynamic Headway Pacing · ${activeSlide.dataset.section || 'Group 12'}`;
       const sp = activeSlide.dataset.speaker || 'Group 12';
       speakerLabel.textContent = sp;
-      speakerDot.style.background = sp.includes('B') ? 'var(--teal)' : sp.includes('Both') ? 'var(--green)' : 'var(--accent)';
+      speakerDot.style.background = sp.includes('Joshua') ? 'var(--teal)' : sp.includes('Both') ? 'var(--green)' : 'var(--accent)';
 
       Array.from(overviewGrid.children).forEach((item, i) => {
-        item.classList.toggle('current', i === index);
+        item.classList.toggle('current', i === current);
       });
     }
 
-    function nextSlide() {
-      current = (current + 1) % slides.length;
-      updateDeck(current);
+    function nextAction() {
+      const activeSlide = slides[current];
+      const maxStep = getMaxStep(activeSlide);
+      if (currentStep < maxStep) {
+        currentStep++;
+        applySteps(activeSlide, currentStep);
+        renderStepDots(maxStep, currentStep);
+        updateCueBar(activeSlide, currentStep, maxStep);
+      } else {
+        goToSlide((current + 1) % slides.length, false);
+      }
     }
 
-    function prevSlide() {
-      current = (current - 1 + slides.length) % slides.length;
-      updateDeck(current);
+    function prevAction() {
+      const activeSlide = slides[current];
+      const maxStep = getMaxStep(activeSlide);
+      if (currentStep > 0) {
+        currentStep--;
+        applySteps(activeSlide, currentStep);
+        renderStepDots(maxStep, currentStep);
+        updateCueBar(activeSlide, currentStep, maxStep);
+      } else {
+        const prevIdx = (current - 1 + slides.length) % slides.length;
+        goToSlide(prevIdx, true);
+      }
+    }
+
+    function toggleCues() {
+      showCues = !showCues;
+      cueBtn.classList.toggle('active-toggle', showCues);
+      const activeSlide = slides[current];
+      updateCueBar(activeSlide, currentStep, getMaxStep(activeSlide));
     }
 
     function toggleFullscreen() {
@@ -1594,8 +2230,9 @@
       }
     }
 
-    document.getElementById('nextBtn').addEventListener('click', nextSlide);
-    document.getElementById('prevBtn').addEventListener('click', prevSlide);
+    document.getElementById('nextBtn').addEventListener('click', nextAction);
+    document.getElementById('prevBtn').addEventListener('click', prevAction);
+    cueBtn.addEventListener('click', toggleCues);
     document.getElementById('overviewBtn').addEventListener('click', () => overview.classList.toggle('open'));
     document.getElementById('closeOverview').addEventListener('click', () => overview.classList.remove('open'));
     document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
@@ -1609,32 +2246,45 @@
         overview.classList.toggle('open');
         return;
       }
+      if (e.key.toLowerCase() === 'c') {
+        toggleCues();
+        return;
+      }
       if (e.key.toLowerCase() === 'f') {
         toggleFullscreen();
         return;
       }
       if (overview.classList.contains('open')) return;
 
+      if (e.shiftKey && e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToSlide((current + 1) % slides.length, false);
+        return;
+      }
+      if (e.shiftKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide((current - 1 + slides.length) % slides.length, false);
+        return;
+      }
+
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        nextSlide();
+        nextAction();
       }
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        prevSlide();
+        prevAction();
       }
       if (e.key === 'Home') {
-        current = 0;
-        updateDeck(current);
+        goToSlide(0, false);
       }
       if (e.key === 'End') {
-        current = slides.length - 1;
-        updateDeck(current);
+        goToSlide(slides.length - 1, true);
       }
     });
 
     buildOverview();
-    updateDeck(0);
+    goToSlide(0, false);
   </script>
 </body>
 
