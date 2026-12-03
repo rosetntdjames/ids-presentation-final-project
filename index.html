@@ -1029,7 +1029,7 @@
       z-index: 100;
     }
 
-    @media (max-width: 900px) {
+    @media screen and (max-width: 900px) {
 
       .bento-grid,
       .bento-grid.cols-4,
@@ -1053,6 +1053,254 @@
       *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==================== ROCK-SOLID 16:9 DARK-MODE PDF EXPORT ==================== */
+    @page {
+      size: 13.333in 7.5in landscape;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+      }
+
+      html,
+      body {
+        background: #000000 !important;
+        color: #F5F5F7 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .ambient-glow,
+      .hud-controls,
+      .cue-bar,
+      .overview-overlay,
+      .progress-bar,
+      .slide-meta {
+        display: none !important;
+      }
+
+      .deck {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        counter-reset: slideNum;
+      }
+
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        padding: 36px 56px 46px !important;
+        margin: 0 !important;
+        background:
+          radial-gradient(60% 50% at 50% 0%, rgba(10, 132, 255, 0.14), transparent 70%),
+          #000000 !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+        counter-increment: slideNum;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      /* Lock multi-column layouts so print never collapses to 1 column */
+      .bento-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 14px !important;
+        max-width: 100% !important;
+        margin-top: 14px !important;
+      }
+
+      .bento-grid.cols-2 {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      .bento-grid.cols-4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+
+      .bento-card.span-2 {
+        grid-column: span 2 !important;
+      }
+
+      .bento-card.span-3 {
+        grid-column: span 3 !important;
+      }
+
+      .flow-row {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 14px !important;
+        max-width: 100% !important;
+        margin-top: 16px !important;
+      }
+
+      .split-layout {
+        grid-template-columns: 1fr 1.15fr !important;
+        gap: 32px !important;
+        max-width: 100% !important;
+      }
+
+      .split-layout.equal {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 32px !important;
+      }
+
+      /* Print-safe typography that fits cleanly inside 16:9 */
+      h1 {
+        font-size: 48px !important;
+        line-height: 1.08 !important;
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        -webkit-text-fill-color: #F5F5F7 !important;
+        color: #F5F5F7 !important;
+      }
+
+      h2 {
+        font-size: 32px !important;
+        margin-bottom: 10px !important;
+      }
+
+      p.lead {
+        font-size: 15.5px !important;
+        line-height: 1.42 !important;
+        margin-top: 8px !important;
+      }
+
+      .metric-val {
+        font-size: 30px !important;
+      }
+
+      .bento-card,
+      .visual-panel,
+      .flow-step,
+      .eq-card {
+        background: #1C1C1E !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 16px 18px !important;
+        border-radius: 18px !important;
+      }
+
+      .bento-card h3 {
+        font-size: 16px !important;
+      }
+
+      .bento-card p,
+      .bento-card ul {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+      }
+
+      table.apple-table {
+        font-size: 12.5px !important;
+      }
+
+      table.apple-table th {
+        padding: 7px 9px !important;
+      }
+
+      table.apple-table td {
+        padding: 7px 9px !important;
+      }
+
+      /* Reveal every narration step, badge, bar, and SVG path in PDF */
+      [data-step],
+      .term-pop,
+      .funnel-box {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .bar-fill {
+        width: var(--target-w, 0%) !important;
+      }
+
+      .draw-path {
+        stroke-dashoffset: 0 !important;
+      }
+
+      .hold-bar-rect {
+        transform: scaleX(1) !important;
+      }
+
+      /* Park Slide 2 animated vans in clear illustrative positions for static PDF */
+      .van-f1 {
+        transform: translateX(255px) !important;
+        opacity: 1 !important;
+      }
+
+      .van-f2 {
+        transform: translateX(300px) !important;
+        opacity: 1 !important;
+      }
+
+      .van-f3 {
+        transform: translateX(345px) !important;
+        opacity: 1 !important;
+      }
+
+      .van-p1 {
+        transform: translateX(65px) !important;
+        opacity: 1 !important;
+      }
+
+      .van-p2 {
+        transform: translateX(195px) !important;
+        opacity: 1 !important;
+      }
+
+      .van-p3 {
+        transform: translateX(325px) !important;
+        opacity: 1 !important;
+      }
+
+      .q-dot-1,
+      .q-dot-2,
+      .q-dot-3,
+      .q-dot-4 {
+        opacity: 1 !important;
+      }
+
+      .hold-indicator {
+        opacity: 0.85 !important;
+      }
+
+      /* Clean Slide Footer in PDF */
+      .slide::after {
+        content: attr(data-section) "  ·  " attr(data-speaker) "   |   " counter(slideNum) " / 19";
+        position: absolute;
+        bottom: 18px;
+        right: 56px;
+        font-size: 11px;
+        color: #86868B;
+        font-family: var(--font-mono);
       }
     }
   </style>
@@ -1249,8 +1497,8 @@
           style="grid-column:span 2; border-color:rgba(255,159,10,0.38); background:rgba(255,159,10,0.08);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
             <span style="font-size:0.93rem; color:var(--text-primary);"><strong>Key Contribution:</strong> We didn't
-              just test if pacing worked—we investigated &amp; reported a <strong>negative result for
-                H2</strong>.</span>
+              just test if pacing worked—we reported a <strong>negative result for H2</strong> and examined likely
+              reasons.</span>
             <span class="badge badge-amber">Capped Rule · Leak-Free ML · Paired Sim</span>
           </div>
         </div>
@@ -1279,8 +1527,7 @@
         <div class="bento-card compact" data-step="3">
           <span class="badge badge-blue">Yu et al. (2024)</span>
           <h3>LightGBM Delay</h3>
-          <p>Demonstrates LightGBM's strength for tabular bus arrival-time and delay forecasting across temporal,
-            weather &amp; congestion features.</p>
+          <p>Applies a hybrid LightGBM-LSTM model to bus arrival-time prediction.</p>
         </div>
         <div class="bento-card compact" data-step="3">
           <span class="badge badge-blue">Soza-Parra et al. (2023)</span>
@@ -1315,8 +1562,8 @@
                 12)</span></h3>
             <span class="badge badge-amber">SYNTHETIC · 28 Days · 1,904 Slots</span>
           </div>
-          <p>Mirrors TomTom/HERE routing APIs + Open-Meteo + PH calendar (Aug 3–30, 2026; 05:00–21:45). Tests
-            <strong>methodology &amp; policy behavior</strong>, not a live corridor.</p>
+          <p>Follows the structure of TomTom/HERE routing data, Open-Meteo weather and a PH calendar (Aug 3–30, 2026;
+            05:00–21:45). Tests <strong>methodology &amp; policy behavior</strong>, not a live corridor.</p>
 
           <!-- Step 2: Cleaning Funnel Cascade -->
           <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.65rem; margin-top:0.5rem;"
@@ -1350,7 +1597,7 @@
         <div class="bento-card spotlight-amber" data-step="3">
           <span class="badge badge-amber">Negative Binomial</span>
           <h3>Overdispersed Arrivals</h3>
-          <p>336-interval tally showed variance-to-mean ratios far above Poisson's 1.0:</p>
+          <p>336-interval synthetic tally, built to be bursty, has ratios far above Poisson's 1.0:</p>
           <div style="display:flex; flex-direction:column; gap:0.45rem; margin-top:0.25rem;">
             <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.78rem;">
               <span style="width:65px; color:var(--text-secondary);">Poisson</span>
@@ -1476,7 +1723,7 @@
       <div class="split-layout equal">
         <div class="text-col">
           <span class="eyebrow">R Experiments 3, 6, 7, 8 &amp; 9</span>
-          <h2>What Drives Traffic Delay?</h2>
+          <h2>What Drives Delay in Our Synthetic Data?</h2>
           <div style="display:flex; flex-direction:column; gap:0.8rem; margin-top:0.9rem;">
             <div class="bento-card compact" data-step="1">
               <h3>Time of Day: <span class="c-blue">21.2%</span> of Variation</h3>
@@ -1579,7 +1826,8 @@
         <div class="flow-step" data-step="3">
           <span class="flow-num">STAGE 03 · SIMPY</span>
           <h3>Terminal Dispatch</h3>
-          <p>1-min discrete-event steps pitting FIFO directly against Dynamic Headway Pacing.</p>
+          <p>1-min discrete-event steps pitting FIFO directly against Dynamic Headway Pacing.<br><span class="mono"
+              style="font-size:0.8rem; color:var(--teal);">Forecast = true delay + noise</span></p>
         </div>
         <div class="flow-step" data-step="4">
           <span class="flow-num">STAGE 04 · PAIRED</span>
@@ -1770,7 +2018,7 @@
               </div>
               <div
                 style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--text-secondary);">
-                <span style="width:110px;">Hour / Day / Rain</span>
+                <span style="width:110px;">Departure hour</span>
                 <div class="bar-track" style="flex:1;">
                   <div class="bar-fill" style="--target-w:27%; background:var(--accent);"></div>
                 </div>
@@ -1947,13 +2195,13 @@
         <div class="bento-card spotlight-amber" data-step="2">
           <span class="metric-label c-amber">02 · Binding Cap</span>
           <h3>6 Minutes Overrides Forecast</h3>
-          <p>PM-peak uncapped target is <span class="mono">(42+21.6)/6 = 10.6 min</span>—far above the 6-min cap,
-            restricting what pacing can actually do.</p>
+          <p>For 6 vehicles, <span class="mono">42 ÷ 6 = 7 min</span> already exceeds the 6-min cap, so the forecast
+            cannot change the main result.</p>
         </div>
         <div class="bento-card" data-step="3">
           <span class="metric-label c-blue">03 · Fleet Capacity</span>
           <h3>Fleet Size Dominates</h3>
-          <p>Moving 5 → 8 vehicles cut FIFO starvation by <strong>137 min</strong> (164 → 27m), vs. just <strong>3–17
+          <p>Moving 5 → 8 vehicles cut FIFO starvation by <strong>137 min</strong> (164 → 27m), vs. just <strong>2–17
               min</strong> from holding. Fix fleet size first.</p>
         </div>
       </div>
@@ -2029,7 +2277,7 @@
         <span class="author-chip mono" style="font-size:0.8rem; color:var(--text-secondary);">train_model.py</span>
         <span class="author-chip mono" style="font-size:0.8rem; color:var(--text-secondary);">terminal_sim.py</span>
         <span class="author-chip mono"
-          style="font-size:0.8rem; color:var(--text-secondary);">activity4_analysis.R</span>
+          style="font-size:0.8rem; color:var(--text-secondary);">r_statistical_tools_pics.R</span>
       </div>
     </section>
 
@@ -2057,6 +2305,7 @@
     <span class="hud-divider"></span>
     <button class="hud-btn" id="cueBtn" title="Toggle Presenter Click Cues (C)">Cues</button>
     <button class="hud-btn" id="overviewBtn" title="Slide Overview (O)">Grid</button>
+    <button class="hud-btn" id="pdfBtn" title="Download as PDF (P)">PDF</button>
     <button class="hud-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
   </nav>
 
@@ -2230,11 +2479,17 @@
       }
     }
 
+    function exportPDF() {
+      overview.classList.remove('open');
+      window.print();
+    }
+
     document.getElementById('nextBtn').addEventListener('click', nextAction);
     document.getElementById('prevBtn').addEventListener('click', prevAction);
     cueBtn.addEventListener('click', toggleCues);
     document.getElementById('overviewBtn').addEventListener('click', () => overview.classList.toggle('open'));
     document.getElementById('closeOverview').addEventListener('click', () => overview.classList.remove('open'));
+    document.getElementById('pdfBtn').addEventListener('click', exportPDF);
     document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
 
     document.addEventListener('keydown', (e) => {
@@ -2248,6 +2503,11 @@
       }
       if (e.key.toLowerCase() === 'c') {
         toggleCues();
+        return;
+      }
+      if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        exportPDF();
         return;
       }
       if (e.key.toLowerCase() === 'f') {
